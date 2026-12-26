@@ -5,15 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Macro Moonshot</title>
 <meta name="description" content="A running check on the U.S. economy, built on FRED data.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="wrap mast">
-  <h1>Macro Moonshot</h1>
+<div class="topline"><div class="wrap"><span class="live" id="updated"></span><span class="src">Refreshed every weekday from FRED</span><a href="earnings/index.html">Company earnings →</a></div></div>
+<header class="wrap" id="top"><div class="mast">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--ink)"/><circle cx="43" cy="24" r="22" fill="var(--bg)"/><circle cx="50" cy="12" r="4" fill="var(--brand)"/></svg>
+    <h1>Macro <em>Moonshot</em></h1>
+  </div>
   <p>A running check on the U.S. economy: the latest story in a few lines, a model of where GDP growth is heading, and charts on growth, spending, jobs, inflation, energy, rates, credit and the federal budget. Everything refreshes from public data as new numbers are released.</p>
-  <div class="updated" id="updated"></div>
-</header>
+</div></header>
 
 <div class="bar">
   <div class="wrap">

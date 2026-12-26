@@ -815,9 +815,27 @@
     return sec;
   }
 
+  // Highlight the section in view in the sticky bar.
+  function spyNav() {
+    if (!("IntersectionObserver" in window)) return;
+    const links = [...document.querySelectorAll("#sections-nav a[href^='#']")];
+    const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+    const seen = new Map();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
+      const cur = [...byId.keys()].find((id) => seen.get(id));
+      links.forEach((a) => a.classList.toggle("on", a === byId.get(cur)));
+      const on = byId.get(cur);
+      if (on) { const nav = on.parentElement; nav.scrollTo({ left: on.offsetLeft - nav.clientWidth / 3, behavior: "smooth" }); }
+    }, { rootMargin: "-80px 0px -60% 0px" });
+    byId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
   // ---------- boot ----------
   function init() {
-    document.getElementById("updated").textContent = "Data through " + DATA.updated;
+    const upd = new Date(DATA.updated + "T12:00:00");
+    document.getElementById("updated").textContent = "Data through " +
+      (isNaN(upd) ? DATA.updated : upd.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }));
     document.querySelectorAll(".ranges button").forEach((b) =>
       b.addEventListener("click", () => {
         state.range = b.dataset.range;
@@ -826,6 +844,7 @@
       }));
     renderNav();
     renderSections();
+    spyNav();
     let t, lastW = window.innerWidth;
     window.addEventListener("resize", () => {
       if (window.innerWidth === lastW) return;
