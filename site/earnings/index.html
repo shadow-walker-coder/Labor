@@ -7,24 +7,24 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="What earnings from big retailers, restaurants, airlines, hotels, cruise lines and car-rental companies say about the U.S. consumer and economy.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap">
 <style>
 /* Layout: a briefing up top (verdict, pulse tiles, themes), then a category filter row,
    then one card per retailer, the comp heatmap, and the earnings calendar.
    Category headers borrow the condensed lettering of store aisle signs. */
 :root {
-  --paper: #f3f5f2;          /* page plane: slightly green-grey, like store shelving */
-  --card: #ffffff;
-  --ink: #15201b;
-  --ink-2: #4c5a53;
-  --muted: #7d8a83;
-  --rule: #dce2dd;
-  --grid: #e6ebe7;
-  --accent: #0f6b57;         /* deep shelf-tag green */
-  --accent-soft: rgba(15, 107, 87, 0.10);
+  --paper: #f6f3ec;          /* warm newsprint, shared with the main page */
+  --card: #fffdf9;
+  --ink: #16161a;
+  --ink-2: #3d3b37;
+  --muted: #6e6a61;
+  --rule: #e3ded2;
+  --grid: #ece7dc;
+  --accent: #c94f22;         /* Moonshot orange */
+  --accent-soft: rgba(201, 79, 34, 0.10);
   --tag: #ffd84a;            /* price-tag yellow, used once per card */
   --tag-ink: #1d1a05;
-  --bar: #2a78d6;            /* single data series */
+  --bar: #1f5fbf;            /* single data series */
   --div-pos-3: #1c5cab; --div-pos-2: #5598e7; --div-pos-1: #b7d3f6;
   --div-mid: #ecece8;
   --div-neg-1: #f6c4bf; --div-neg-2: #e66d64; --div-neg-3: #b8302c;
@@ -32,15 +32,15 @@
   --steady: #2a6fb5; --steady-bg: rgba(42, 111, 181, 0.12);
   --choosy: #a8650b; --choosy-bg: rgba(214, 140, 20, 0.16);
   --strained: #c0392f; --strained-bg: rgba(192, 57, 47, 0.12);
-  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
-  --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0f1412; --card: #171e1b; --ink: #e8eeea; --ink-2: #b4c0b9; --muted: #84918a;
-    --rule: #28322d; --grid: #222b27; --accent: #4cc4a4; --accent-soft: rgba(76, 196, 164, 0.14);
-    --tag: #f2cc3a; --tag-ink: #1d1a05; --bar: #3987e5;
+    --paper: #111215; --card: #191a1e; --ink: #ece8df; --ink-2: #c9c4b9; --muted: #9a958a;
+    --rule: #2b2c31; --grid: #232428; --accent: #f0763f; --accent-soft: rgba(240, 118, 63, 0.14);
+    --tag: #f2cc3a; --tag-ink: #1d1a05; --bar: #5e95ef;
     --div-pos-3: #5598e7; --div-pos-2: #256abf; --div-pos-1: #1b3d66;
     --div-mid: #2a2f2c;
     --div-neg-1: #5c2725; --div-neg-2: #b2423b; --div-neg-3: #e66767;
@@ -52,9 +52,9 @@
   }
 }
 :root[data-theme="dark"] {
-  --paper: #0f1412; --card: #171e1b; --ink: #e8eeea; --ink-2: #b4c0b9; --muted: #84918a;
-  --rule: #28322d; --grid: #222b27; --accent: #4cc4a4; --accent-soft: rgba(76, 196, 164, 0.14);
-  --tag: #f2cc3a; --tag-ink: #1d1a05; --bar: #3987e5;
+  --paper: #111215; --card: #191a1e; --ink: #ece8df; --ink-2: #c9c4b9; --muted: #9a958a;
+  --rule: #2b2c31; --grid: #232428; --accent: #f0763f; --accent-soft: rgba(240, 118, 63, 0.14);
+  --tag: #f2cc3a; --tag-ink: #1d1a05; --bar: #5e95ef;
   --div-pos-3: #5598e7; --div-pos-2: #256abf; --div-pos-1: #1b3d66;
   --div-mid: #2a2f2c;
   --div-neg-1: #5c2725; --div-neg-2: #b2423b; --div-neg-3: #e66767;
@@ -329,6 +329,28 @@ table.seg { width: 100%; min-width: 720px; border-collapse: collapse; background
 .col li span { color: var(--ink-2); }
 .panel.themes { display: grid; gap: 6px; }
 @media (max-width: 600px) { .score .tile:first-child { grid-column: 1 / -1; } }
+
+/* Macro Moonshot house style: serif headlines in sentence case, shared with the main page */
+.mast h1, .page-head h2, .pager .pg b, .cat-head h2, .sec-head h2, .foot h2, .col h3, .heat tr.grp th {
+  text-transform: none; font-weight: 600; letter-spacing: -0.02em;
+}
+.mast h1 { font-size: clamp(38px, 6vw, 64px); letter-spacing: -0.035em; }
+.mast h1 span { font-style: italic; font-weight: 500; }
+.page-head h2 { letter-spacing: -0.025em; }
+.verdict h2, .bottom h2, .rc h3 { font-weight: 600; letter-spacing: -0.02em; }
+.bottom { background: #16161a; color: #f6f3ec; border-radius: 6px; border-top: 4px solid var(--accent); }
+.bottom .eyebrow, .bottom .autonote { color: inherit; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bottom { background: #23252b; color: #ece8df; } }
+:root[data-theme="dark"] .bottom { background: #23252b; color: #ece8df; }
+.cat-head h2 { background: none; color: var(--ink); padding: 0; font-size: 28px; }
+.heat tr.grp th { font-size: 17px; }
+.bar { border-top: 3px double var(--ink); }
+.topline { background: #16161a; color: #f6f3ec; font: 500 12px/1 var(--mono); }
+.topline .wrap { display: flex; align-items: center; gap: 16px; padding-block: 9px; }
+.topline a { color: #f6f3ec; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+.topline a:hover { text-decoration: underline; }
+.topline svg { width: 16px; height: 16px; }
+.home { display: none; }
 </style>
 </head>
 <body>
@@ -382,7 +404,7 @@ table.seg { width: 100%; min-width: 720px; border-collapse: collapse; background
   function mast() {
     const newest = [...D.reports].sort((a, b) => b.report_date.localeCompare(a.report_date))[0];
     const next = Object.entries(D.calendar || {}).filter(([, c]) => c.date >= today).sort((a, b) => a[1].date.localeCompare(b[1].date))[0];
-    return `<header class="wrap mast">
+    return `<div class="topline"><div class="wrap"><a href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f6f3ec"/><circle cx="43" cy="24" r="22" fill="#16161a"/><circle cx="50" cy="12" r="5" fill="var(--accent)"/></svg>← Macro Moonshot</a></div></div><header class="wrap mast">
       <div><a class="home" href="../index.html">← Macro Moonshot</a><h1>Consumer <span>Earnings</span> Monitor</h1>
       <p>Each quarterly report from the biggest U.S. retailers, restaurants, airlines, hotels, cruise lines and car-rental companies, read for what it says about the consumer and the economy: who is spending, on what, and how it is changing.</p></div>
       <div class="stamp">
