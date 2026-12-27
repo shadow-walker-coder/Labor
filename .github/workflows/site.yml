@@ -38,12 +38,8 @@ jobs:
       - name: Fetch news headlines
         continue-on-error: true   # a news outage should never block the data refresh or deploy
         run: python site/scripts/fetch_news.py
-      - name: Write the Daily Insights email
-        continue-on-error: true   # a newsletter problem should never block the data refresh or deploy
-        env:
-          # Only the weekday run (or a manual run) hands the issue to Buttondown; pushes and PRs just build the preview.
-          BUTTONDOWN_API_KEY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.BUTTONDOWN_API_KEY || '' }}
-          NEWSLETTER_MODE: ${{ vars.NEWSLETTER_MODE || 'draft' }}   # draft: you approve each issue; send: goes out by itself
+      - name: Write the Daily Insights preview
+        continue-on-error: true   # newsletter/latest.html only; sending lives in newsletter.yml
         run: python site/scripts/build_newsletter.py
       - name: Commit refreshed data
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
