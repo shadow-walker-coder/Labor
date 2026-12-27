@@ -27,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from series_config import (EXTRAS, MODEL_INPUTS, MODEL_SPREAD, MODEL_START, MODEL_TARGET,  # noqa: E402
                            RECESSION_SERIES, SECTION_INTROS, SECTIONS, SERIES, START)
+import agencies  # noqa: E402
 import nowcast  # noqa: E402
 
 API = "https://api.stlouisfed.org/fred"
@@ -75,6 +76,9 @@ def safe_observations(series_id, *args):
         sys.exit("Five downloads in a row failed; FRED looks unreachable. Keeping the existing data.")
     try:
         obs = observations(series_id, *args)
+        units = args[1] if len(args) > 1 else "lin"
+        freq = args[2] if len(args) > 2 else None
+        obs = agencies.merge(series_id, units, obs, freq)
         print(f"  {series_id}: {len(obs)} observations", flush=True)
         FAILURES["in_a_row"] = 0
         return obs
@@ -143,10 +147,14 @@ def build_payload(cards_with_lines, recessions, updated, model=None, extras=None
             for label, sid, obs in lines if obs is not None
         ]
         item["sources"] = [sid for _, sid, _ in lines]
+        direct = [dict(agencies.USED[sid], fred=sid) for _, sid, _ in lines if sid in agencies.USED]
+        if direct:
+            item["direct"] = direct
         out.append(item)
     return {"updated": updated, "sections": SECTIONS, "intros": SECTION_INTROS,
             "recessions": recessions, "series": out, "model": model,
-            "extras": extras or {}}
+            "extras": extras or {},
+            "direct_sources": sorted({u["agency"] for u in agencies.USED.values()})}
 
 
 def write(payload, path=OUT):
@@ -156,6 +164,8 @@ def write(payload, path=OUT):
 
 
 def main():
+    if agencies.enabled():
+        print("Recent months of CPI, jobs, PCE and retail sales come straight from BLS, BEA and Census when they match FRED")
     print("Using the FRED API" if os.environ.get("FRED_API_KEY") else "No FRED_API_KEY set; using FRED graph CSVs")
     cards = [(cfg, card_lines(cfg)) for cfg in SERIES]
     filled = sum(any(obs for _, _, obs in lines) for _, lines in cards)

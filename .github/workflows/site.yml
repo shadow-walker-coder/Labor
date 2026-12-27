@@ -7,7 +7,8 @@ on:
   pull_request:
     paths: ["site/**", ".github/workflows/site.yml"]
   schedule:
-    - cron: "0 14 * * 1-5"   # weekdays, after most U.S. releases
+    - cron: "0 10 * * 1-5"   # weekdays before the 7 AM ET email, so the site matches it
+    - cron: "0 14 * * 1-5"   # weekdays, after the 8:30 AM ET releases
   workflow_dispatch:
 
 permissions:
@@ -31,9 +32,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Fetch FRED data
+      - name: Fetch data (FRED, plus the newest months straight from BLS, BEA and Census)
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+          BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
         run: python site/scripts/fetch_data.py
       - name: Fetch news headlines
         continue-on-error: true   # a news outage should never block the data refresh or deploy

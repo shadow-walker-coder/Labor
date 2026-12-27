@@ -118,6 +118,13 @@
     if (news) main.appendChild(news);
     main.appendChild(questionsSection());
     if (DATA.model) main.appendChild(outlookSection());
+    // Cards whose newest months came straight from the agency (BLS, BEA or Census) say so.
+    const directHtml = (c) => {
+      const byAgency = new Map();
+      for (const d of c.direct || []) if (!byAgency.has(d.agency) || d.latest > byAgency.get(d.agency).latest) byAgency.set(d.agency, d);
+      return [...byAgency.values()].map((d) =>
+        `Latest (${d.latest.slice(0, 7)}) from <a href="${d.url}" target="_blank" rel="noopener">${d.agency}</a> · `).join("");
+    };
     for (const [key, label] of Object.entries(DATA.sections)) {
       const list = DATA.series.filter((c) => c.section === key);
       const sec = document.createElement("section");
@@ -135,7 +142,7 @@
           readingHtml(c) +
           (hasData(c) ? `<div class="chart" data-key="${c.key}"></div>` : "") +
           `<p class="blurb">${c.blurb}</p>` +
-          `<div class="srcs">FRED: ${srcs}</div>`;
+          `<div class="srcs">${directHtml(c)}FRED: ${srcs}</div>`;
         grid.appendChild(card);
       }
       sec.appendChild(grid);

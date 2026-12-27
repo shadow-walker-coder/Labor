@@ -34,6 +34,9 @@ jobs:
         continue-on-error: true   # fall back to the data already on main
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+          BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
         run: python site/scripts/fetch_data.py
       - name: Fetch news headlines
         continue-on-error: true
