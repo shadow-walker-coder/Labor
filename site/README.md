@@ -20,6 +20,7 @@ as hand-written SVG.
 | `data/series.js` | Data snapshot (generated, do not edit by hand) |
 | `scripts/series_config.py` | **The list of indicators.** Add or remove series here |
 | `scripts/fetch_data.py` | Pulls every configured series from the FRED API |
+| `releases/` | "Inside the releases": CPI, PCE and GDP, jobs and JOLTS in detail, built by `scripts/fetch_releases.py` straight from the BLS and BEA |
 | `scripts/agencies.py` | Gets the newest months of CPI, jobs, PCE and retail sales straight from BLS, BEA and Census |
 | `../.github/workflows/site.yml` | Refreshes the data every weekday and deploys to GitHub Pages |
 
@@ -58,6 +59,14 @@ Secrets (all free; without one, those cards keep FRED's data):
 | `CENSUS_API_KEY` | Required for retail sales (Census refuses keyless requests) | https://api.census.gov/data/key_signup.html |
 
 Set the repository variable or environment `AGENCY_SOURCES=off` to use FRED alone.
+
+### Inside the releases
+
+`scripts/fetch_releases.py` writes `releases/data/releases.js`: every chart, table and sentence
+on that page, recomputed from about 110 BLS series and three BEA tables. It runs once a weekday
+(the 14:00 UTC refresh). A section whose agency can't be reached keeps its previous data.
+Each February, add the new BLS relative-importance row to `RELATIVE_IMPORTANCE` in that script
+(it weights the CPI contributions chart).
 
 One-time setup:
 

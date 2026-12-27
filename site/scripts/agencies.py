@@ -118,6 +118,8 @@ def _fetch_bls():
     resp = _get_json(url, body)
     if resp.get("status") != "REQUEST_SUCCEEDED":
         raise RuntimeError(f"BLS: {resp.get('status')} {resp.get('message')}")
+    print(f"  BLS answered ({'with BLS_API_KEY' if key else 'no key, keyless limits'})"
+          + (f": {'; '.join(resp['message'])}" if resp.get("message") else ""), flush=True)
     out = {}
     for s in resp["Results"]["series"]:
         levels = {}

@@ -69,6 +69,7 @@ p { text-wrap: pretty; }
 .topline .live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); margin-right: 7px; vertical-align: 0; }
 .topline a { margin-left: auto; color: var(--strip-ink); text-decoration: none; font-weight: 600; }
 .topline a.sub-link { margin-left: 0; color: var(--brand); }
+.topline a.plain { margin-left: 0; }
 .topline a:hover { text-decoration: underline; }
 @media (max-width: 600px) { .topline .src { display: none; } }
 
