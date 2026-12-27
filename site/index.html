@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="topline"><div class="wrap"><span class="live" id="updated"></span><span class="src">Refreshed every weekday from FRED</span><a href="earnings/index.html">Company earnings →</a></div></div>
+<div class="topline"><div class="wrap"><span class="live" id="updated"></span><span class="src">Refreshed every weekday from FRED</span><a href="earnings/index.html">Company earnings →</a><a href="#subscribe" class="sub-link">Get the daily email</a></div></div>
 <header class="wrap" id="top"><div class="mast">
   <div class="brand">
     <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--ink)"/><circle cx="43" cy="24" r="22" fill="var(--bg)"/><circle cx="50" cy="12" r="4" fill="var(--brand)"/></svg>
@@ -35,6 +35,22 @@
 <main class="wrap" id="main"></main>
 
 <footer class="wrap">
+<section class="signup" id="subscribe" aria-labelledby="signup-title">
+  <div class="signup-copy">
+    <p class="signup-kicker">Daily Insights</p>
+    <h2 id="signup-title">The economy in five minutes, in your inbox</h2>
+    <p>One short email with the latest numbers, what changed and what to watch. Free, and you can unsubscribe anytime.</p>
+  </div>
+  <form action="https://buttondown.com/api/emails/embed-subscribe/macromoonshot" method="post" target="_blank" class="signup-form">
+    <label for="signup-email" class="signup-label">Email address</label>
+    <div class="signup-row">
+      <input type="email" name="email" id="signup-email" placeholder="you@example.com" autocomplete="email" required>
+      <input type="hidden" name="embed" value="1">
+      <button type="submit">Subscribe</button>
+    </div>
+    <p class="signup-fine">You'll get an email to confirm. Sent from dailyinsights@macromoonshot.com.</p>
+  </form>
+</section>
   <p class="note">All data comes from <a href="https://fred.stlouisfed.org" target="_blank" rel="noopener">FRED</a> at the Federal Reserve Bank of St. Louis, which republishes figures from BEA, BLS, the Federal Reserve, Freddie Mac and the Treasury. Shaded bands mark NBER recessions. Hover over or tap a chart to read exact values.</p>
 </footer>
 <script src="data/series.js"></script>
