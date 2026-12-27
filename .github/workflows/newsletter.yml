@@ -9,10 +9,18 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "draft = save to Buttondown drafts only; send = schedule for subscribers"
+        description: "test = email it to the address below only; draft = save to Buttondown drafts; send = schedule for all subscribers"
         type: choice
-        options: [draft, send]
-        default: draft
+        options: [test, draft, send]
+        default: test
+      test_to:
+        description: "For test: the address(es) to send it to, comma-separated"
+        required: false
+        default: ""
+      date:
+        description: "Issue date, YYYY-MM-DD (blank = today). Use tomorrow's date to preview tomorrow's issue."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -46,4 +54,6 @@ jobs:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
           # Scheduled runs send (repo variable NEWSLETTER_MODE=draft or off overrides); manual runs use the choice above.
           NEWSLETTER_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || vars.NEWSLETTER_MODE || 'send' }}
-        run: python site/scripts/build_newsletter.py
+          TEST_TO: ${{ inputs.test_to }}
+          ISSUE_DATE: ${{ inputs.date }}
+        run: python site/scripts/build_newsletter.py ${ISSUE_DATE:+--date "$ISSUE_DATE"}
