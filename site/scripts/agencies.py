@@ -25,6 +25,8 @@ import datetime as dt
 import json
 import os
 import statistics
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -55,12 +57,15 @@ AGENCY_SERIES = {
     # Bureau of Economic Analysis (monthly NIPA tables)
     "PCEPI": ("BEA", ("T20804", 1)),
     "PCEPILFE": ("BEA", ("T20804", "PCE excluding food and energy")),
-    "PCEC96": ("BEA", ("T20306", 1)),
+    "PCEC96": ("BEA", ("T20806", 1)),
     "DSPI": ("BEA", ("T20600", "Equals: Disposable personal income")),
     "PSAVERT": ("BEA", ("T20600", "Personal saving as a percentage of disposable personal income")),
     # Census Bureau, advance monthly retail trade (millions of dollars, seasonally adjusted)
     "RSAFS": ("Census", ("marts", "44X72", "SM")),
 }
+
+# BEA's API reports these in millions; FRED (and the site) use billions.
+SCALE = {"PCEC96": 1000, "DSPI": 1000}
 
 AGENCY_PAGES = {
     "BLS": "https://data.bls.gov/timeseries/{id}",
@@ -68,7 +73,7 @@ AGENCY_PAGES = {
     "Census": "https://www.census.gov/retail/index.html",
 }
 
-_cache = {}     # agency -> {agency series id: {date: level}} for this run
+_cache = {}     # source name -> its parsed data (or the error it raised) for this run
 USED = {}       # FRED id -> {"agency", "id", "latest"} for series where agency data was used
 
 
@@ -127,37 +132,43 @@ def _fetch_bls():
 
 # ---- BEA --------------------------------------------------------------------------------
 
-def _fetch_bea():
+def _fetch_bea_table(table):
+    """{(line number, lower-case description): {date: value}} for one monthly NIPA table."""
     key = os.environ.get("BEA_API_KEY")
     if not key:
         raise RuntimeError("BEA: no BEA_API_KEY set")
     first, last = _years()
-    years = ",".join(str(y) for y in range(first, last + 1))
+    params = dict(UserID=key, method="GetData", DataSetName="NIPA", TableName=table, Frequency="M",
+                  Year=",".join(str(y) for y in range(first, last + 1)), ResultFormat="JSON")
+    url = "https://apps.bea.gov/api/data?" + urllib.parse.urlencode(params)
+    for attempt in range(3):  # BEA's API sometimes answers 503 for a moment
+        try:
+            resp = _get_json(url)
+            break
+        except urllib.error.HTTPError as err:
+            if err.code < 500 or attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
+    results = resp.get("BEAAPI", {}).get("Results", {})
+    if isinstance(results, list):
+        results = results[0] if results else {}
+    if "Error" in results or "Data" not in results:
+        raise RuntimeError(f"BEA {table}: {results.get('Error') or resp.get('BEAAPI', {}).get('Error')}")
     out = {}
-    for table in sorted({spec[0] for agency, spec in AGENCY_SERIES.values() if agency == "BEA"}):
-        params = dict(UserID=key, method="GetData", DataSetName="NIPA", TableName=table,
-                      Frequency="M", Year=years, ResultFormat="JSON")
-        resp = _get_json("https://apps.bea.gov/api/data?" + urllib.parse.urlencode(params))
-        results = resp.get("BEAAPI", {}).get("Results", {})
-        if isinstance(results, list):
-            results = results[0] if results else {}
-        if "Error" in results or "Data" not in results:
-            raise RuntimeError(f"BEA {table}: {results.get('Error') or resp.get('BEAAPI', {}).get('Error')}")
-        for row in results["Data"]:
-            value = _num(row.get("DataValue"))
-            period = row.get("TimePeriod", "")
-            if value is None or "M" not in period:
-                continue
-            date = f"{period[:4]}-{period[5:7]}-01"
-            line = (table, int(row["LineNumber"]), row.get("LineDescription", "").strip().lower())
-            out.setdefault(line, {})[date] = value
+    for row in results["Data"]:
+        value = _num(row.get("DataValue"))
+        period = row.get("TimePeriod", "")
+        if value is None or "M" not in period:
+            continue
+        line = (int(row["LineNumber"]), row.get("LineDescription", "").strip().lower())
+        out.setdefault(line, {})[f"{period[:4]}-{period[5:7]}-01"] = value
     return out
 
 
 def _bea_levels(table, line):
-    rows = _cache["BEA"]
-    for (tbl, number, desc), levels in rows.items():
-        if tbl == table and (number == line if isinstance(line, int) else desc == line.lower()):
+    rows = _cached("BEA " + table, lambda: _fetch_bea_table(table))
+    for (number, desc), levels in rows.items():
+        if number == line if isinstance(line, int) else desc == line.lower():
             return levels
     raise KeyError(f"BEA {table}: no line {line!r}")
 
@@ -185,28 +196,31 @@ def _census_levels(program, category, data_type):
 
 # ---- shared -----------------------------------------------------------------------------
 
+def _cached(name, fetch):
+    """Fetch once per run; remember a failure too, so a down agency costs one request."""
+    if name not in _cache:
+        try:
+            _cache[name] = fetch()
+        except Exception as err:
+            _cache[name] = err
+    if isinstance(_cache[name], Exception):
+        raise _cache[name]
+    return _cache[name]
+
+
 def levels(fred_id):
     """Monthly levels {YYYY-MM-01: value} from the agency for one FRED id. Raises on failure."""
     agency, spec = AGENCY_SERIES[fred_id]
-    if agency not in _cache:
-        try:
-            _cache[agency] = {"BLS": _fetch_bls, "BEA": _fetch_bea, "Census": dict}[agency]()
-        except Exception as err:
-            _cache[agency] = err
-            raise
-    if isinstance(_cache[agency], Exception):
-        raise _cache[agency]
     if agency == "BLS":
-        found = _cache["BLS"].get(spec)
+        found = _cached("BLS", _fetch_bls).get(spec)
     elif agency == "BEA":
         found = _bea_levels(*spec)
     else:
-        if spec not in _cache["Census"]:
-            _cache["Census"][spec] = _census_levels(*spec)
-        found = _cache["Census"][spec]
+        found = _cached("Census " + "/".join(spec), lambda: _census_levels(*spec))
     if not found:
         raise KeyError(f"{agency} returned no data for {spec}")
-    return dict(sorted(found.items()))
+    div = SCALE.get(fred_id, 1)
+    return {d: v / div for d, v in sorted(found.items())}
 
 
 def _months_before(date, n):
