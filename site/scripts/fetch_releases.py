@@ -675,7 +675,7 @@ def income_section():
          "series": [{"label": "Real disposable income", "obs": obs(y["Real disposable income"], RECENT)},
                     {"label": "Real consumer spending", "obs": obs(y["Real consumer spending"], RECENT)}]},
         {"kind": "line", "title": "Personal saving rate", "unit": "% of disposable income",
-         "series": [{"label": "Saving rate", "obs": obs(saving, nd=1)}]},
+         "series": [{"label": "Saving rate", "obs": obs(saving, RECENT, 1)}]},
     ]
     return {"key": "income", "title": "Personal income and spending", "agency": "BEA", "ref": ref, "ref_label": month(ref),
             "headline": headline, "dek": "Is spending outrunning paychecks?", "text": [t for t in text if t], "charts": charts,

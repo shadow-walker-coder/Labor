@@ -153,7 +153,8 @@
       const cells = r.cells.map((v, i) => {
         const cls = tone && v !== null ? (v > 0 ? "up" : v < 0 ? "down" : "") : "";
         const d = (t.decimals || [])[i] ?? 1;
-        return `<td class="${cls}">${v === null ? "–" : (v > 0 && t.signed ? "+" : "") + fmt(v, d)}</td>`;
+        const zero = v !== null && Math.abs(v) < 0.5 * Math.pow(10, -d);
+        return `<td class="${zero ? "" : cls}">${v === null ? "–" : zero ? (0).toFixed(d) : (v > 0 && t.signed ? "+" : "") + fmt(v, d)}</td>`;
       }).join("");
       return head + `<tr><td>${esc(r.label)}</td>${cells}</tr>`;
     }).join("");
