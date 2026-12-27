@@ -14,7 +14,7 @@ Keys (all free; add them as GitHub Actions secrets):
                   use that up. Sign up: https://data.bls.gov/registrationEngine/
   BEA_API_KEY     required for the BEA series (PCE prices, real spending, income, saving).
                   Without it those cards keep FRED's data. Sign up: https://apps.bea.gov/API/signup/
-  CENSUS_API_KEY  optional. Without it Census allows 500 requests a day.
+  CENSUS_API_KEY  required for retail sales (Census now redirects keyless requests).
                   Sign up: https://api.census.gov/data/key_signup.html
 
 Set AGENCY_SOURCES=off to skip all of this and use FRED alone.
@@ -168,8 +168,9 @@ def _census_levels(program, category, data_type):
     first, _ = _years()
     params = {"get": "cell_value,time_slot_id", "for": "us:*", "category_code": category,
               "data_type_code": data_type, "seasonally_adj": "yes", "time": f"from {first}-01"}
-    if os.environ.get("CENSUS_API_KEY"):
-        params["key"] = os.environ["CENSUS_API_KEY"]
+    if not os.environ.get("CENSUS_API_KEY"):
+        raise RuntimeError("Census: no CENSUS_API_KEY set")
+    params["key"] = os.environ["CENSUS_API_KEY"]
     rows = _get_json(f"https://api.census.gov/data/timeseries/eits/{program}?"
                      + urllib.parse.urlencode(params))
     head, body = rows[0], rows[1:]

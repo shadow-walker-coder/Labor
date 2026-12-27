@@ -49,13 +49,13 @@ they replace FRED's for those months, so a release appears even before FRED post
 the card shows "Latest (month) from BLS". If an agency is down, has no key, or disagrees with
 FRED, the card keeps FRED's data. The run log says which source each series used.
 
-Optional secrets (all free):
+Secrets (all free; without one, those cards keep FRED's data):
 
 | Secret | Needed for | Sign up |
 |---|---|---|
 | `BLS_API_KEY` | BLS works without it, but a key raises the daily limit | https://data.bls.gov/registrationEngine/ |
 | `BEA_API_KEY` | Required for the BEA series (PCE, spending, income, saving) | https://apps.bea.gov/API/signup/ |
-| `CENSUS_API_KEY` | Census works without it, but a key raises the daily limit | https://api.census.gov/data/key_signup.html |
+| `CENSUS_API_KEY` | Required for retail sales (Census refuses keyless requests) | https://api.census.gov/data/key_signup.html |
 
 Set the repository variable or environment `AGENCY_SOURCES=off` to use FRED alone.
 
