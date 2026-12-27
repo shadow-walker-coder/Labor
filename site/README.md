@@ -143,7 +143,11 @@ blurbs; nothing is rewritten.
 
 `scripts/build_newsletter.py` writes the daily email from the same data the site uses. The site workflow saves a preview at `newsletter/latest.html` (macromoonshot.com/newsletter/latest.html).
 
-`.github/workflows/newsletter.yml` sends it: every day at 10:00 UTC it fetches fresh FRED data and news, writes the issue and gives it to Buttondown scheduled for **7:00 AM Eastern** (if the run starts after 7, it sends right away).
+`.github/workflows/newsletter.yml` sends it: every day at 10:00 UTC it fetches fresh FRED data, the release calendar and news, writes the issue and gives it to Buttondown scheduled for **7:00 AM Eastern** (if the run starts after 7, it sends right away).
+
+Each day has a theme: Monday The Week Ahead (from FRED's release calendar), Tuesday Consumer Check-Up, Wednesday Price Watch, Thursday Jobs Pulse, Friday Company Clues (from the earnings page), Saturday Chart of the Week, Sunday The Big Question (rotating: recession, housing, inflation, consumer). Every issue opens with "One number to know today" and closes with "One thing to watch". The day after a jobs, CPI, PCE or GDP report, a "Just out" block leads.
+
+To change a coming issue, add `newsletter/overrides/YYYY-MM-DD.json` (see the README there). Preview any day with `python scripts/build_newsletter.py --date YYYY-MM-DD --out /tmp/x.html --no-send --summary`.
 
 - Secret `BUTTONDOWN_API_KEY` (Buttondown → Settings → API) is required.
 - Repository variable `NEWSLETTER_MODE` (optional): `send` is the default for the daily run; `draft` saves each issue as a Buttondown draft for you to send by hand; `off` pauses it.
