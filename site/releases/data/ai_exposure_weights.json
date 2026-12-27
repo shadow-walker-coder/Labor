@@ -1,0 +1,71 @@
+{
+ "source": "BLS Employment Projections, AI exposure categories (2025 employment, thousands)",
+ "categories": [
+  "Low",
+  "Moderate",
+  "High",
+  "Very high"
+ ],
+ "weights": {
+  "Management, business, and financial operations": {
+   "Low": 1.9,
+   "Moderate": 1412.0,
+   "High": 9842.999999999998,
+   "Very high": 13781.600000000002
+  },
+  "Professional and related": {
+   "Low": 1873.5,
+   "Moderate": 3370.5,
+   "High": 19304.100000000006,
+   "Very high": 13106.299999999997
+  },
+  "Service": {
+   "Low": 11026.400000000001,
+   "Moderate": 21196.699999999997,
+   "High": 4032.8999999999996,
+   "Very high": 50.2
+  },
+  "Sales and related": {
+   "Low": 0.0,
+   "Moderate": 22.0,
+   "High": 4874.0,
+   "Very high": 9637.099999999999
+  },
+  "Office and administrative support": {
+   "Low": 101.2,
+   "Moderate": 676.4,
+   "High": 1409.5,
+   "Very high": 16605.4
+  },
+  "Farming, fishing, and forestry": {
+   "Low": 809.2999999999998,
+   "Moderate": 226.8,
+   "High": 0.0,
+   "Very high": 0.0
+  },
+  "Construction and extraction": {
+   "Low": 5006.799999999999,
+   "Moderate": 2332.2,
+   "High": 153.9,
+   "Very high": 0.0
+  },
+  "Installation, maintenance, and repair": {
+   "Low": 3006.3999999999996,
+   "Moderate": 2643.5,
+   "High": 844.2,
+   "Very high": 0.0
+  },
+  "Production": {
+   "Low": 3205.6000000000004,
+   "Moderate": 4671.400000000001,
+   "High": 874.6,
+   "Very high": 28.6
+  },
+  "Transportation and material moving": {
+   "Low": 5233.599999999999,
+   "Moderate": 8099.799999999999,
+   "High": 805.8000000000001,
+   "Very high": 0.0
+  }
+ }
+}

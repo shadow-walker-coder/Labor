@@ -20,6 +20,8 @@ as hand-written SVG.
 | `data/series.js` | Data snapshot (generated, do not edit by hand) |
 | `scripts/series_config.py` | **The list of indicators.** Add or remove series here |
 | `scripts/fetch_data.py` | Pulls every configured series from the FRED API |
+| `releases/` | "Inside the releases": CPI, PCE and GDP, jobs, JOLTS and AI exposure in detail, built by `scripts/fetch_releases.py` straight from the BLS and BEA |
+| `scripts/agencies.py` | Gets the newest months of CPI, jobs, PCE and retail sales straight from BLS, BEA and Census |
 | `../.github/workflows/site.yml` | Refreshes the data every weekday and deploys to GitHub Pages |
 
 ## Run it
@@ -37,6 +39,34 @@ On GitHub, `.github/workflows/site.yml` refreshes the data every weekday, on pus
 `main` that touch `site/`, on pull requests, and on demand from the Actions tab. It
 commits the new data and, outside pull requests, deploys `site/` to GitHub Pages.
 If most downloads fail, it keeps the existing data instead of overwriting it.
+It runs at 10:00 UTC (before the 7 AM ET email) and 14:00 UTC (after the 8:30 AM ET releases).
+
+### Straight from the agencies
+
+FRED supplies each chart's long history. For CPI, the jobs report, JOLTS, PCE prices, real
+spending, income and saving, and retail sales, `scripts/agencies.py` also asks the BLS, BEA
+or Census for the last three years. If those numbers match FRED's on the months both have,
+they replace FRED's for those months, so a release appears even before FRED posts it, and
+the card shows "Latest (month) from BLS". If an agency is down, has no key, or disagrees with
+FRED, the card keeps FRED's data. The run log says which source each series used.
+
+Secrets (all free; without one, those cards keep FRED's data):
+
+| Secret | Needed for | Sign up |
+|---|---|---|
+| `BLS_API_KEY` | BLS works without it, but a key raises the daily limit | https://data.bls.gov/registrationEngine/ |
+| `BEA_API_KEY` | Required for the BEA series (PCE, spending, income, saving) | https://apps.bea.gov/API/signup/ |
+| `CENSUS_API_KEY` | Required for retail sales (Census refuses keyless requests) | https://api.census.gov/data/key_signup.html |
+
+Set the repository variable or environment `AGENCY_SOURCES=off` to use FRED alone.
+
+### Inside the releases
+
+`scripts/fetch_releases.py` writes `releases/data/releases.js`: every chart, table and sentence
+on that page, recomputed from about 110 BLS series and three BEA tables. It runs once a weekday
+(the 14:00 UTC refresh). A section whose agency can't be reached keeps its previous data.
+Each February, add the new BLS relative-importance row to `RELATIVE_IMPORTANCE` in that script
+(it weights the CPI contributions chart).
 
 One-time setup:
 
