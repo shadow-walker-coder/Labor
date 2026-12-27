@@ -327,20 +327,44 @@
       out.push({ topic: "Growth", tone: v >= 2 ? "good" : v >= 0.5 ? "watch" : "concern", head, text });
     }
 
-    // Labor market
+    // Labor market. Judged on the unemployment trend and layoffs together, so slow hiring alone
+    // doesn't read as a weak job market when unemployment is falling and layoffs are scarce.
     const u = obsOf("UNRATE"), p = obsOf("PAYEMS");
     if (u && p) {
       const now = u[u.length - 1][1];
       const avg3 = (k) => avg(u.slice(u.length - 3 - k, u.length - k).map((o) => o[1]));
       const lows = []; for (let k = 1; k <= 12; k++) lows.push(avg3(k));
       const rise = avg3(0) - Math.min(...lows);
+      const yrAgo = u.length > 12 ? u[u.length - 13][1] : null;
+      const yoy = yrAgo !== null ? now - yrAgo : 0;
+      let since = null;
+      for (let i = u.length - 2; i >= 0; i--) if (u[i][1] <= now) { since = u[i]; break; }
       const jobs3 = avg(p.slice(-3).map((o) => o[1]));
+      const cl = lastOf("ICSA"), clAgo = backOf("ICSA", 12);
+      const clCh = cl && clAgo ? (cl[1] / clAgo[1] - 1) * 100 : null;
+      const lay = lastOf("JOLTS_FLOWS", 2);
+      const quietLayoffs = cl && cl[1] < 250 && (clCh === null || clCh < 5);
       const ratio = lastOf("OPENINGS_PER_UNEMPLOYED");
-      const head = rise >= 0.5 ? "The job market is weakening" : jobs3 < 50 ? "Hiring has slowed to a crawl"
-        : jobs3 < 125 ? "The job market is cooling, not cracking" : "Employers are still hiring at a healthy pace";
-      let text = `Unemployment is ${pct(now)} (${when("UNRATE", u[u.length - 1])}), and payrolls have grown by about ${Math.round(jobs3)}k a month over the last three months.`;
+      let head, tone;
+      if (rise >= 0.5) { head = "The job market is weakening"; tone = "concern"; }
+      else if (rise >= 0.3) { head = "Unemployment is creeping up"; tone = "watch"; }
+      else if (yoy <= -0.2 && quietLayoffs) { head = jobs3 < 100 ? "Hiring is slow, but layoffs remain absent" : "Unemployment is falling and layoffs remain absent"; tone = "good"; }
+      else if (quietLayoffs && jobs3 < 100) { head = "Low hiring, low firing"; tone = "good"; }
+      else if (jobs3 < 50) { head = "Hiring has slowed to a crawl"; tone = "watch"; }
+      else if (jobs3 < 125) { head = "The job market is cooling, not cracking"; tone = "good"; }
+      else { head = "Employers are still hiring at a healthy pace"; tone = "good"; }
+      let text = `Unemployment is ${pct(now)} (${when("UNRATE", u[u.length - 1])})`;
+      if (yrAgo !== null && Math.abs(yoy) >= 0.2) {
+        text += `, ${yoy < 0 ? "down" : "up"} from ${pct(yrAgo)} a year ago`;
+        if (yoy < 0 && since && since[0] < u[u.length - 13][0]) text += ` and the lowest since ${monthLabel(since[0])}`;
+      } else text += ", about where it was a year ago";
+      text += ".";
+      if (cl) text += ` Jobless claims are running near ${Math.round(cl[1])}k a week${clCh !== null ? `, ${Math.abs(clCh).toFixed(0)}% ${clCh < 0 ? "below" : "above"} a year earlier` : ""}` +
+        (lay ? `, and only ${pct(lay[1])} of workers are laid off each month.` : ".");
+      text += ` Payrolls have grown by about ${Math.round(jobs3)}k a month over the last three months` +
+        (jobs3 < 100 && yoy <= 0 ? ", slow, but enough to keep unemployment from rising." : ".");
       if (ratio) text += ` There are ${ratio[1].toFixed(2)} job openings for every unemployed person.`;
-      out.push({ topic: "Labor market", tone: rise >= 0.5 ? "concern" : jobs3 < 100 || rise >= 0.3 ? "watch" : "good", head, text });
+      out.push({ topic: "Labor market", tone, head, text });
     }
 
     // Inflation
@@ -388,7 +412,7 @@
   // Each risk returns [tone, reading, note] or null when the data isn't there.
   function risks() {
     const list = [];
-    const add = (name, fn) => { try { const r = fn(); if (r) list.push({ name, tone: r[0], reading: r[1], note: r[2] }); } catch (e) { /* skip */ } };
+    const add = (name, fn) => { try { const r = fn(); if (r) list.push({ name: r[3] || name, tone: r[0], reading: r[1], note: r[2] }); } catch (e) { /* skip */ } };
     add("Inverted yield curve", () => {
       const v = lastOf("T10Y2Y")[1];
       return [v < 0 ? "concern" : v < 0.5 ? "watch" : "good", `${signed(v, 2)} pts`,
@@ -396,17 +420,20 @@
           : v < 0.5 ? "10-year minus 2-year yield. Positive again, but the curve is still flat by historical standards."
             : "10-year minus 2-year yield. Long rates above short rates is the normal shape."];
     });
-    add("Rising unemployment", () => {
+    add(null, () => {
       const u = obsOf("UNRATE");
       const a3 = (k) => avg(u.slice(u.length - 3 - k, u.length - k).map((o) => o[1]));
       const lows = []; for (let k = 1; k <= 12; k++) lows.push(a3(k));
       const r = a3(0) - Math.min(...lows);
+      const yoy = u.length > 12 ? u[u.length - 1][1] - u[u.length - 13][1] : 0;
+      const name = r >= 0.5 ? "Unemployment rising" : r >= 0.3 ? "Unemployment creeping up" : yoy <= -0.2 ? "Unemployment falling" : "Unemployment steady";
       return [r >= 0.5 ? "concern" : r >= 0.3 ? "watch" : "good", `${signed(r, 2)} pts`,
-        "Three-month average jobless rate versus its low of the past year. A rise of 0.5 points (the Sahm rule) has marked the start of recessions."];
+        "Three-month average jobless rate versus its low of the past year. A rise of 0.5 points (the Sahm rule) has marked the start of recessions.", name];
     });
-    add("Layoffs picking up", () => {
+    add(null, () => {
       const n = lastOf("ICSA")[1], a = backOf("ICSA", 12)[1], ch = (n / a - 1) * 100;
-      return [ch >= 15 ? "concern" : ch >= 5 ? "watch" : "good", `${signed(ch, 0)}% y/y`, `Initial jobless claims average ${Math.round(n)}k a week.`];
+      const name = ch >= 15 ? "Layoffs picking up" : ch >= 5 ? "Layoffs edging up" : "Layoffs remain absent";
+      return [ch >= 15 ? "concern" : ch >= 5 ? "watch" : "good", `${signed(ch, 0)}% y/y`, `Initial jobless claims average ${Math.round(n)}k a week, versus ${Math.round(a)}k a year ago.`, name];
     });
     add("Sticky inflation", () => {
       const v = lastOf("PCEPILFE")[1];
@@ -465,7 +492,7 @@
       `<li class="${r.tone}"><span class="dot"></span><span class="rname">${r.name}</span><span class="rval">${r.reading}</span>` +
       `<span class="tag ${r.tone}">${r.tone === "good" ? "Calm" : TONE[r.tone]}</span><span class="rnote">${r.note}</span></li>`).join("");
     sec.innerHTML =
-      `<header class="sec-head"><h2>The latest</h2><p>Where the economy stands, in a sentence or two per topic. Written automatically from the newest numbers on this page.</p></header>` +
+      `<header class="sec-head"><h2>The latest</h2><p>The economy at a glance: growth, jobs, prices and money, each in a line or two. Every take rewrites itself the moment new numbers land.</p></header>` +
       `<div class="punches">${cards}</div>` +
       `<div class="risks"><h3>Key risks to watch <span>${flagged} of ${rk.length} flashing</span></h3><ul>${rows}</ul></div>` +
       earningsTeaser();
