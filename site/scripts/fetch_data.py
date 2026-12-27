@@ -25,7 +25,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from series_config import (EXTRAS, MODEL_INPUTS, MODEL_SPREAD, MODEL_START, MODEL_TARGET,  # noqa: E402
+from series_config import (CALENDAR_RELEASES, EXTRAS, MODEL_INPUTS, MODEL_SPREAD, MODEL_START, MODEL_TARGET,  # noqa: E402
                            RECESSION_SERIES, SECTION_INTROS, SECTIONS, SERIES, START)
 import nowcast  # noqa: E402
 
@@ -129,7 +129,30 @@ def extras_payload():
     return out
 
 
-def build_payload(cards_with_lines, recessions, updated, model=None, extras=None):
+def calendar_payload(days=21):
+    """Upcoming release dates for the releases in CALENDAR_RELEASES: [[date, label], ...].
+    Needs the API key; returns [] without one or if FRED refuses."""
+    if not os.environ.get("FRED_API_KEY"):
+        return []
+    today = dt.date.today()
+    try:
+        rows = fred("releases/dates", realtime_start=today.isoformat(),
+                    realtime_end=(today + dt.timedelta(days=days)).isoformat(),
+                    include_release_dates_with_no_data="true", sort_order="asc", limit=1000)["release_dates"]
+    except Exception as err:
+        print(f"  WARNING release calendar: {err}", flush=True)
+        return []
+    seen, out = set(), []
+    for r in rows:
+        label = CALENDAR_RELEASES.get(r.get("release_name", "").strip().lower())
+        if label and (r["date"], label) not in seen:
+            seen.add((r["date"], label))
+            out.append([r["date"], label])
+    print(f"  release calendar: {len(out)} dates", flush=True)
+    return out
+
+
+def build_payload(cards_with_lines, recessions, updated, model=None, extras=None, calendar=None):
     """cards_with_lines: [(cfg, [(label, id, obs or None), ...])]. A line with obs None is a
     source only (the denominator of a ratio) and is listed but not drawn."""
     out = []
@@ -146,7 +169,7 @@ def build_payload(cards_with_lines, recessions, updated, model=None, extras=None
         out.append(item)
     return {"updated": updated, "sections": SECTIONS, "intros": SECTION_INTROS,
             "recessions": recessions, "series": out, "model": model,
-            "extras": extras or {}}
+            "extras": extras or {}, "calendar": calendar or []}
 
 
 def write(payload, path=OUT):
@@ -164,7 +187,7 @@ def main():
         # most downloads failed, so FRED is probably unreachable; keep the existing data
         sys.exit("Too many series failed; not overwriting data/series.js")
     write(build_payload(cards, recession_ranges(START), dt.date.today().isoformat(),
-                        model_payload(), extras_payload()))
+                        model_payload(), extras_payload(), calendar_payload()))
 
 
 if __name__ == "__main__":
