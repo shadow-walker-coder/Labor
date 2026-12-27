@@ -107,6 +107,19 @@ def jolts_id(industry, element="JOL", size="0"):
     return f"JTS{industry}0000000{size:0>2}{element}"
 
 
+# Unemployment rate by broad occupation group (CPS, not seasonally adjusted), for the AI
+# exposure section. Weights come from releases/data/ai_exposure_weights.json (build_ai_weights.py).
+OCCUPATION_RATES = {
+    "Management, business, and financial operations": "LNU04032216",
+    "Professional and related": "LNU04032217", "Service": "LNU04032218",
+    "Sales and related": "LNU04032220", "Office and administrative support": "LNU04032221",
+    "Farming, fishing, and forestry": "LNU04032223", "Construction and extraction": "LNU04032224",
+    "Installation, maintenance, and repair": "LNU04032225", "Production": "LNU04032227",
+    "Transportation and material moving": "LNU04032228",
+}
+AI_WEIGHTS = OUT.parent / "ai_exposure_weights.json"
+
+
 # ---------------------------------------------------------------- download
 
 def get_json(url, body=None):
@@ -523,12 +536,67 @@ def bea_section():
             "charts": charts, "tables": [], "link": "https://www.bea.gov/data/personal-consumption-expenditures-price-index"}
 
 
+def ai_section(data):
+    cfg = json.loads(AI_WEIGHTS.read_text())
+    cats, weights = cfg["categories"], cfg["weights"]
+    rates = {g: data.get(sid, {}) for g, sid in OCCUPATION_RATES.items() if g in weights}
+    dates = sorted(set().union(*rates.values()))
+    monthly = {c: {} for c in cats}
+    for d in dates:
+        for c in cats:
+            have = [(weights[g][c], lv[d]) for g, lv in rates.items() if d in lv and weights[g][c] > 0]
+            den = sum(w for w, _ in have)
+            if den:
+                monthly[c][d] = sum(w * r for w, r in have) / den
+    def avg12(lv):  # tolerate a missing month or two (the BLS skipped October 2025)
+        out = {}
+        for d in lv:
+            vals = [lv[shift(d, -k)] for k in range(12) if shift(d, -k) in lv]
+            if len(vals) >= 10:
+                out[d] = sum(vals) / len(vals)
+        return out
+    smooth = {c: avg12(monthly[c]) for c in cats}
+    ref = max(smooth[cats[0]])
+    yr = shift(ref, -12)
+    total = sum(sum(w.values()) for w in weights.values())
+    biggest = {c: max(weights, key=lambda g: weights[g][c]) for c in cats}
+    share = lambda c, g: weights[g][c] / sum(w[c] for w in weights.values()) * 100
+    vh, lo = smooth["Very high"], smooth["Low"]
+    chg = {c: smooth[c][ref] - smooth[c][yr] for c in cats if yr in smooth[c]}
+    fastest = max(chg, key=chg.get) if chg else None
+    text = [f"Over the 12 months to {month(ref)}, the occupation mix behind the most AI-exposed jobs had an unemployment rate of "
+            f"{f1(vh[ref])}%, against {f1(lo[ref])}% for the least exposed.",
+            ("Compared with a year earlier, the rate was " + "; ".join(
+                f"{updown(chg[c], ' points')} for {c.lower()} exposure" for c in cats if c in chg) + "." if chg else ""),
+            f"The biggest slice of very-high-exposure jobs is {biggest['Very high'].lower()} "
+            f"({share('Very high', biggest['Very high']):.0f}%); for low exposure it is {biggest['Low'].lower()} jobs "
+            f"({share('Low', biggest['Low']):.0f}%).",
+            "Read this as how the occupations behind each category are faring, not as the measured unemployment of AI-exposed "
+            "workers: the BLS publishes jobless rates only for broad occupation groups, so this assumes the rate is the same "
+            "for everyone within a group."]
+    rows = []
+    for c in cats:
+        jobs = sum(w[c] for w in weights.values())
+        rows.append({"label": c, "cells": [rnd(jobs / total * 100, 1), rnd(smooth[c].get(ref), 2), rnd(smooth[c].get(yr), 2),
+                                           rnd(chg.get(c), 2)]})
+    charts = [{"kind": "line", "title": "Unemployment rate by AI exposure of the occupation mix", "unit": "%, 12-month average",
+               "series": [{"label": c, "obs": obs(smooth[c], f"{TODAY.year - 7}-01-01", 2)} for c in cats],
+               "note": "Each line weights the BLS jobless rates for ten occupation groups by how many 2025 jobs in that "
+                       "exposure category fall in each group. 12-month averages of unadjusted rates."}]
+    return {"key": "ai", "title": "AI exposure and unemployment", "agency": "BLS", "ref": ref, "ref_label": f"12 months to {mon(ref)}",
+            "dek": "Are the kinds of jobs most exposed to AI losing ground?", "text": [t for t in text if t], "charts": charts,
+            "tables": [{"title": "By BLS AI exposure category", "columns": ["Share of 2025 jobs %", f"Rate, 12 mo to {mon(ref)}",
+                        "Year earlier", "Change, points"], "rows": rows, "decimals": [1, 2, 2, 2]}],
+            "link": "https://www.bls.gov/emp/publications/ai-exposure-categories.htm"}
+
+
 # ---------------------------------------------------------------- main
 
 def bls_ids():
     ids = [p + code for _, code, _ in CPI_ITEMS for p in ("CUSR0000", "CUUR0000")]
     ids += [sid for _, sid in INDUSTRIES] + list(JOBS.values()) + list(JOLTS.values())
     ids += [jolts_id(ind) for _, ind in JOLTS_INDUSTRIES] + [jolts_id("100000", size=s) for _, s in JOLTS_SIZES]
+    ids += list(OCCUPATION_RATES.values())
     return ids
 
 
@@ -545,7 +613,7 @@ def main():
     sections = {}
     try:
         data = bls(bls_ids())
-        for build in (cpi_section, jobs_section, jolts_section):
+        for build in (cpi_section, jobs_section, jolts_section, ai_section):
             try:
                 s = build(data)
                 sections[s["key"]] = s
@@ -558,7 +626,7 @@ def main():
         sections[s["key"]] = s
     except Exception as err:
         print(f"  WARNING BEA: {err}", flush=True)
-    order = ["cpi", "pce", "jobs", "jolts"]
+    order = ["cpi", "pce", "jobs", "jolts", "ai"]
     out = []
     for k in order:
         if k in sections:

@@ -20,7 +20,7 @@ as hand-written SVG.
 | `data/series.js` | Data snapshot (generated, do not edit by hand) |
 | `scripts/series_config.py` | **The list of indicators.** Add or remove series here |
 | `scripts/fetch_data.py` | Pulls every configured series from the FRED API |
-| `releases/` | "Inside the releases": CPI, PCE and GDP, jobs and JOLTS in detail, built by `scripts/fetch_releases.py` straight from the BLS and BEA |
+| `releases/` | "Inside the releases": CPI, PCE and GDP, jobs, JOLTS and AI exposure in detail, built by `scripts/fetch_releases.py` straight from the BLS and BEA |
 | `scripts/agencies.py` | Gets the newest months of CPI, jobs, PCE and retail sales straight from BLS, BEA and Census |
 | `../.github/workflows/site.yml` | Refreshes the data every weekday and deploys to GitHub Pages |
 
