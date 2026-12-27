@@ -8,7 +8,8 @@ on:
     paths: ["site/**", ".github/workflows/site.yml"]
   schedule:
     - cron: "0 10 * * 1-5"   # weekdays before the 7 AM ET email, so the site matches it
-    - cron: "0 14 * * 1-5"   # weekdays, after the 8:30 AM ET releases
+    - cron: "0 14 * * 1-5"   # weekdays, after the 8:30 AM ET releases (CPI, jobs, retail sales)
+    - cron: "0 16 * * 1-5"   # weekdays, after the 10:00 AM ET releases (JOLTS, some BEA)
   workflow_dispatch:
 
 permissions:
@@ -39,13 +40,13 @@ jobs:
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
         run: python site/scripts/fetch_data.py
-      - name: Build the release deep dives (BLS and BEA)
-        # Once a weekday (skipped on the early run) to stay well inside the BLS's keyless daily limit
-        if: github.event.schedule != '0 10 * * 1-5'
+      - name: Build the release write-ups (BLS, BEA and Census)
+        # Every run, so a release published at 8:30 or 10:00 AM ET shows up the same day
         continue-on-error: true   # keeps the previous releases file if an agency is down
         env:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
         run: python site/scripts/fetch_releases.py
       - name: Fetch news headlines
         continue-on-error: true   # a news outage should never block the data refresh or deploy

@@ -171,13 +171,16 @@
       const sec = document.createElement("section");
       sec.className = "sec"; sec.id = s.key;
       const [lead, ...rest] = s.charts;
+      const headline = s.headline || s.text[0];
+      const bullets = s.headline ? s.text : s.text.slice(1);
       sec.innerHTML = `<header class="sec-head"><h2>${esc(s.title)}</h2><p>${esc(s.dek)}</p></header>` +
-        `<div class="brief"><div class="writeup"><div class="kicker"><b>${esc(s.ref_label)}</b><span>Source: ${esc(s.agency)} · Analysis: Macro Moonshot</span></div>` +
-        `<ul>${s.text.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` +
+        `<div class="brief"><div class="writeup"><div class="kicker"><b>Latest release</b><span>${s.key === "gdp" ? "Quarter" : "Data for"} ${esc(s.ref_label)} · Source: ${esc(s.agency)} · Analysis: Macro Moonshot</span></div>` +
+        `<h3 class="takeaway">${esc(headline)}</h3>` +
+        `<ul>${bullets.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` +
         `<a class="more" href="${esc(s.link)}" target="_blank" rel="noopener">The ${esc(s.agency)}'s release →</a></div>` +
         (lead ? cardHtml(lead, s, 0) : "") + `</div>` +
         `<div class="cards">${rest.map((c, i) => cardHtml(c, s, i + 1)).join("")}</div>` +
-        s.tables.map((t) => tableHtml(t, s.key === "cpi")).join("");
+        s.tables.map((t) => tableHtml(t, t.tone || s.key === "cpi")).join("");
       main.appendChild(sec);
       s.charts.forEach((c, i) => charts.push([sec.querySelector(`[data-chart="${s.key}-${i}"]`), c]));
     }
