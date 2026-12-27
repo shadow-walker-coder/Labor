@@ -196,7 +196,29 @@ EXTRAS = [
     dict(key="TECH_JOBS", id="CES6054150001", units="lin"),      # computer systems design jobs, thousands
     dict(key="INFO_JOBS", id="USINFO", units="lin"),             # information sector jobs, thousands
     dict(key="PRODUCTIVITY", id="OPHNFB", units="pc1"),          # output per hour, nonfarm business, % y/y
+    # housing, for the newsletter's Big Question issues
+    dict(key="HOME_PRICES", id="CSUSHPINSA", units="pc1"),       # Case-Shiller national home prices, % y/y
+    dict(key="HOUSING_STARTS", id="HOUST", units="lin"),         # housing starts, thousands a year
+    dict(key="MEDIAN_HOME_PRICE", id="MSPUS", units="lin"),      # median sales price of houses sold, $
 ]
+
+# Releases the newsletter's Week Ahead lists, matched against FRED release names (lower case).
+CALENDAR_RELEASES = {
+    "employment situation": "Jobs report",
+    "consumer price index": "Consumer prices (CPI)",
+    "personal income and outlays": "PCE inflation, income and spending",
+    "gross domestic product": "GDP",
+    "advance monthly sales for retail and food services": "Retail sales",
+    "job openings and labor turnover survey": "Job openings (JOLTS)",
+    "unemployment insurance weekly claims report": "Jobless claims",
+    "producer price index": "Producer prices (PPI)",
+    "industrial production and capacity utilization": "Industrial production",
+    "new residential construction": "Housing starts",
+    "s&p cotality case-shiller home price indices": "Home prices (Case-Shiller)",
+    "s&p corelogic case-shiller home price indices": "Home prices (Case-Shiller)",
+    "surveys of consumers": "Consumer sentiment (Michigan)",
+    "senior loan officer opinion survey on bank lending practices": "Bank lending survey",
+}
 
 MODEL_TARGET = "A191RL1Q225SBEA"
 MODEL_INPUTS = [("PAYEMS", "Payroll jobs"), ("INDPRO", "Industrial production"),
