@@ -1,0 +1,46 @@
+name: Send Daily Insights
+
+# Every day, write the issue from fresh FRED data and news and give it to Buttondown,
+# which sends it to subscribers at 7:00 AM Eastern. The run starts at 10:00 UTC
+# (5 AM EST / 6 AM EDT) so a late GitHub start still lands before 7.
+on:
+  schedule:
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "draft = save to Buttondown drafts only; send = schedule for subscribers"
+        type: choice
+        options: [draft, send]
+        default: draft
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch FRED data
+        continue-on-error: true   # fall back to the data already on main
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python site/scripts/fetch_data.py
+      - name: Fetch news headlines
+        continue-on-error: true
+        run: python site/scripts/fetch_news.py
+      - name: Write the issue and hand it to Buttondown
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          # Scheduled runs send (repo variable NEWSLETTER_MODE=draft or off overrides); manual runs use the choice above.
+          NEWSLETTER_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || vars.NEWSLETTER_MODE || 'send' }}
+        run: python site/scripts/build_newsletter.py

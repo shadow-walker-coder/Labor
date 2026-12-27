@@ -11,7 +11,8 @@ Buttondown.
 
 NEWSLETTER_MODE decides what Buttondown does with it:
     draft (default)  saved as a draft; you review it in Buttondown and press Send
-    send             sent to every subscriber right away
+    send             sent to every subscriber at SEND_AT (7:00 AM Eastern) by Buttondown's
+                     scheduler, or right away if the run starts after that time
     off              nothing goes to Buttondown
 
 Each issue gets the slug daily-YYYY-MM-DD, so a second run on the same day does not
@@ -28,6 +29,8 @@ import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+ET = ZoneInfo("America/New_York")
+SEND_AT = dt.time(7, 0)   # Eastern time, winter and summer alike
 SITE = Path(__file__).resolve().parent.parent
 OUT = SITE / "newsletter" / "latest.html"
 SITE_URL = "https://macromoonshot.com/"
@@ -268,27 +271,33 @@ def render(today, big, rows, watch, reads, sep):
     return "\n".join(parts)
 
 
-def send_to_buttondown(subject, body, slug, mode):
+def send_to_buttondown(subject, body, slug, mode, now):
     headers = {"Authorization": f"Token {os.environ['BUTTONDOWN_API_KEY']}", "Content-Type": "application/json"}
-    payload = {"subject": subject, "body": body, "slug": slug,
-               "status": "about_to_send" if mode == "send" else "draft"}
+    payload = {"subject": subject, "body": body, "slug": slug, "status": "draft"}
     if mode == "send":
         headers["X-Buttondown-Live-Dangerously"] = "true"
+        send_at = dt.datetime.combine(now.date(), SEND_AT, tzinfo=ET)
+        if now < send_at - dt.timedelta(minutes=2):
+            payload.update(status="scheduled", publish_date=send_at.isoformat())
+        else:
+            payload["status"] = "about_to_send"
     req = urllib.request.Request(API, data=json.dumps(payload).encode(), headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             out = json.load(resp)
-        print(f"Buttondown: created {payload['status']} {out.get('id')} '{subject}'")
+        when = f" for {payload['publish_date']}" if "publish_date" in payload else ""
+        print(f"Buttondown: created {payload['status']}{when} {out.get('id')} '{subject}'")
     except urllib.error.HTTPError as err:
         detail = err.read().decode(errors="replace")[:500]
-        if err.code in (400, 409) and "slug" in detail.lower():
+        if err.code in (400, 409) and any(k in detail.lower() for k in ("slug", "duplicate", "already")):
             print(f"Buttondown: today's issue ({slug}) already exists, nothing to do")
             return
         sys.exit(f"Buttondown refused the issue (HTTP {err.code}): {detail}")
 
 
 def main():
-    today = dt.datetime.now(ZoneInfo("America/New_York")).date()
+    now = dt.datetime.now(ET)
+    today = now.date()
     subject, body = build(today)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -303,7 +312,7 @@ def main():
     if mode == "off" or not os.environ.get("BUTTONDOWN_API_KEY"):
         print("Buttondown: skipped (" + ("NEWSLETTER_MODE=off" if mode == "off" else "no BUTTONDOWN_API_KEY") + ")")
         return
-    send_to_buttondown(subject, body, f"daily-{today.isoformat()}", mode)
+    send_to_buttondown(subject, body, f"daily-{today.isoformat()}", mode, now)
 
 
 if __name__ == "__main__":
