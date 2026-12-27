@@ -197,13 +197,13 @@ def theme_week(D, day):
         intro = (f"The big one this week is the {b(html.escape(big[0][1]))} on {day_name(big[0][0])}. "
                  "Here's everything on the calendar and what each report tells us.")
     elif rel:
-        intro = "A quieter week for the economy's big reports. Here's what's on the calendar."
+        intro = "A quiet week for the economy's big reports. Here's what's on the calendar, and where things stand going in."
     else:
         intro = "The release calendar wasn't available this morning, so here's where things stand going into the week."
     out = dict(title="The Week Ahead", intro=intro, bullets=bullets,
                headline=(f"{big[0][1]} on {dt.date.fromisoformat(big[0][0]):%A}" if big else
                          f"{len(rel)} reports to watch" if rel else "where things stand"))
-    if not rel:
+    if len(rel) < 4:   # a thin calendar: add where things stand so the issue still says something
         out.update(snapshot(D))
     pce_d, pce = D.last("PCEPI")
     ur_d, ur = D.last("UNRATE")
