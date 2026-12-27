@@ -23,7 +23,12 @@ When a jobs, CPI, PCE or GDP report came out the day before, a "Just out" block 
 Weekend issues use the latest data on main (the site refreshes on weekdays).
 
 Editor's overrides: newsletter/overrides/YYYY-MM-DD.json can hold
-    {"theme": "price", "note": "A line from the editor", "subject": "...", "skip": true}
+    {"theme": "price", "note": "A line from the editor", "subject": "...", "skip": true,
+     "feature": {"kicker": "...", "title": "...", "paragraphs": ["..."], "bullets": ["..."],
+                 "link": "https://macromoonshot.com/...", "link_text": "...",
+                 "sources": [{"title": "...", "url": "https://..."}]}}
+feature is a short hand-written story placed after the day's data section; all of its text
+is escaped, and links must start with https://.
 theme is one of week, consumer, price, jobs, companies, chart, question, or
 question:recession / question:housing / question:inflation / question:consumer.
 
@@ -569,14 +574,16 @@ def build(day, override=None):
         subject = f"{name}, {day:%b} {day.day}"
     if just and not override.get("subject"):
         subject = f"Just out, {just} · {subject}"
-    body = render(day, name, override.get("note"), sec.get("number"), sections, watch, D.reads(), D.sep)
+    body = render(day, name, override.get("note"), sec.get("number"), sections, watch, D.reads(), D.sep,
+                  override.get("feature"))
     summary = dict(date=day.isoformat(), theme=name, question=sec.get("question"), just_out=just,
                    subject=subject, number=sec.get("number"), watch=watch, bullets=sec.get("bullets", []))
     return subject, body, summary
 
 
-def render(day, theme_name, note, number, sections, watch, reads, sep):
+def render(day, theme_name, note, number, sections, watch, reads, sep, feature=None):
     e = html.escape
+    url = lambda u: e(u, quote=True) if str(u).startswith("https://") else SITE_URL
 
     def kicker(text):
         return (f'<div style="font:bold 12px Helvetica,Arial,sans-serif;letter-spacing:2px;'
@@ -620,6 +627,24 @@ def render(day, theme_name, note, number, sections, watch, reads, sep):
         if bullets:
             p.append('<ul style="font-size:16px;line-height:1.5;padding-left:20px;margin:12px 0 0;">'
                      + "".join(f'<li style="margin-bottom:6px;">{x}</li>' for x in bullets) + "</ul>")
+        parts.append("".join(p) + "</div>")
+    if feature:
+        f = feature
+        p = [f'<div style="padding:18px 0 4px;">{kicker(f.get("kicker") or "The bigger story")}']
+        if f.get("title"):
+            p.append(f'<div style="font-size:22px;font-weight:bold;line-height:1.25;margin:6px 0 0;">{e(f["title"])}</div>')
+        for para in f.get("paragraphs", []):
+            p.append(f'<p style="font-size:16px;line-height:1.55;margin:10px 0 0;">{e(para)}</p>')
+        if f.get("bullets"):
+            p.append('<ul style="font-size:16px;line-height:1.5;padding-left:20px;margin:10px 0 0;">'
+                     + "".join(f'<li style="margin-bottom:6px;">{e(x)}</li>' for x in f["bullets"]) + "</ul>")
+        if f.get("link"):
+            p.append(f'<p style="font-size:16px;margin:12px 0 0;"><a href="{url(f["link"])}" style="color:{RED};font-weight:bold;">'
+                     f'{e(f.get("link_text") or "Read the full story")} →</a></p>')
+        if f.get("sources"):
+            p.append(f'<p style="font:12px Helvetica,Arial,sans-serif;color:{MUTED};line-height:1.6;margin:10px 0 0;">Sources: '
+                     + " · ".join(f'<a href="{url(x["url"])}" style="color:{MUTED};">{e(x["title"])}</a>' for x in f["sources"])
+                     + "</p>")
         parts.append("".join(p) + "</div>")
     if watch:
         parts.append(f'<div style="padding:18px 0 4px;">{kicker("One thing to watch")}'
