@@ -108,3 +108,11 @@ banking and housing trade press, Fed and budget research), keeps the past few da
 economy topics, removes duplicate stories, tags each by topic and writes the top 40 to
 `data/news.js`. The workflow runs it with every data refresh. Summaries are the outlets' own RSS
 blurbs; nothing is rewritten.
+
+## Daily Insights newsletter
+
+`scripts/build_newsletter.py` writes the daily email from the same data the site uses and saves a preview at `newsletter/latest.html` (live at macromoonshot.com/newsletter/latest.html). On the weekday run it also hands the issue to Buttondown, where subscribers from the site's signup box are kept.
+
+- Secret `BUTTONDOWN_API_KEY` (Buttondown → Settings → API) turns this on.
+- Repository variable `NEWSLETTER_MODE`: `draft` (default) saves each issue as a Buttondown draft for you to review and send; `send` sends it to every subscriber by itself; `off` stops it.
+- Each issue has the slug `daily-YYYY-MM-DD`, so re-running the workflow on the same day won't send twice.
