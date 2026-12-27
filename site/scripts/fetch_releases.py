@@ -328,10 +328,10 @@ def cpi_section(data):
     prev = shift(ref, -1)
     m_head, m_core = mom["SA0"].get(ref), mom["SA0L1E"].get(ref)
     text = [
-        f"Consumer prices {change_phrase(m_head)} in {month(ref)} after seasonal adjustment and were "
+        f"Consumer prices {change_phrase(m_head, True)} in {month(ref)} after seasonal adjustment and were "
         f"{f1(head_y)}% higher than a year earlier"
         + (f", {updown(head_y - yoy['SA0'][prev], ' points')} from {mon(prev)}'s pace." if prev in yoy["SA0"] else "."),
-        f"Core prices, which leave out food and energy, {change_phrase(m_core)} on the month and were up {f1(core_y)}% over the year."
+        f"Core prices, which leave out food and energy, {change_phrase(m_core, True)} on the month and were up {f1(core_y)}% over the year."
         if core_y is not None else "",
     ]
     if latest_c:
@@ -554,12 +554,12 @@ def gap_note(series, agency):
     return (f"The {agency} did not publish data for {names}, so any change that needs {'that month' if len(gaps) == 1 else 'those months'} is left blank.")
 
 
-def change_phrase(x, noun="", unit="%"):
-    """'rose 0.3%' / 'fell 0.1%' / 'was flat' / 'was not published'."""
+def change_phrase(x, plural=False, unit="%"):
+    """'rose 0.3%' / 'fell 0.1%' / 'was flat' / no change when a month is missing."""
     if x is None:
-        return "has no monthly change (a month is missing)"
+        return f"{'have' if plural else 'has'} no monthly change (a month is missing)"
     if abs(x) < 0.05:
-        return "was flat"
+        return "were flat" if plural else "was flat"
     return f"{'rose' if x > 0 else 'fell'} {abs(x):.1f}{unit}"
 
 
@@ -594,7 +594,8 @@ def pce_section():
     core = yoy[25]
     head_word = trend_word(h, yoy[1].get(prev))
     headline = f"PCE inflation {head_word} {f1(h)}% in {month(ref)}; core {trend_word(core.get(ref), core.get(prev))} {f1(core.get(ref))}%"
-    text = [f"Headline PCE prices {change_phrase(mom[1].get(ref))} on the month (after {f1(mom[1].get(prev) or 0)}% in {mon(prev)}) "
+    text = [f"Headline PCE prices {change_phrase(mom[1].get(ref), True)} on the month"
+            + (f" (after {signed(mom[1][prev])}% in {mon(prev)})" if prev in mom[1] else "") + " "
             f"and were up {f1(h)}% from a year earlier, against {f1(yoy[1].get(prev))}% a month before and the Fed's 2% target.",
             f"Core PCE, which leaves out food and energy, {change_phrase(mom[25].get(ref))} and was up {f1(core.get(ref))}% over the year; "
             f"over the last three months it ran at a {f1(ann3[25].get(ref))}% annual pace."]
@@ -744,10 +745,12 @@ def retail_section():
     ref = max(total)
     prev = shift(ref, -1)
     ctrl = m["Control group"].get(ref)
-    headline = f"Retail sales {change_phrase(m['Total retail and food services'].get(ref))} in {month(ref)}; the control group {change_phrase(ctrl)}"
-    text = [f"Total sales {change_phrase(m['Total retail and food services'].get(ref))} after {f1(m['Total retail and food services'].get(prev) or 0)}% in {mon(prev)}, "
+    headline = f"Retail sales {change_phrase(m['Total retail and food services'].get(ref), True)} in {month(ref)}; the control group {change_phrase(ctrl)}"
+    pm = m['Total retail and food services'].get(prev)
+    text = [f"Total sales {change_phrase(m['Total retail and food services'].get(ref), True)}"
+            + (f" after a {signed(pm)}% change in {mon(prev)}" if pm is not None else "") + ", "
             f"and were {updown(y['Total retail and food services'].get(ref), '%')} from a year earlier. These figures are not adjusted for inflation.",
-            f"Excluding autos and gasoline, sales {change_phrase(m['Excluding autos and gas'].get(ref))}. The control group, which leaves out autos, gas, "
+            f"Excluding autos and gasoline, sales {change_phrase(m['Excluding autos and gas'].get(ref), True)}. The control group, which leaves out autos, gas, "
             f"building materials and restaurants and feeds into GDP, {change_phrase(ctrl)}.",
             f"By store type: gas stations {updown(m['Gas stations'].get(ref), '%')}, auto dealers and parts {updown(m['Motor vehicles and parts'].get(ref), '%')}, "
             f"and restaurants and bars {updown(m['Restaurants and bars'].get(ref), '%')}."]
@@ -760,7 +763,8 @@ def retail_section():
         if dn:
             text.append("Biggest declines: " + " and ".join(dn) + ".")
     text.append(gap_note(total, "Census Bureau"))
-    rows = [{"label": k, "group": "Headline measures", "cells": [rnd(m[k].get(ref)), rnd(m[k].get(prev)), rnd(y[k].get(ref))]} for k in series]
+    rows = [{"label": k, "group": "Headline measures", "cells": [rnd(m[k].get(ref)), rnd(m[k].get(prev)), rnd(y[k].get(ref))]}
+            for k in ("Total retail and food services", "Excluding autos and gas", "Control group")]
     for code, name in RETAIL:
         if code in c:
             mm, yy = pct(c[code], 1), pct(c[code], 12)
