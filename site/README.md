@@ -151,5 +151,5 @@ To change a coming issue, add `newsletter/overrides/YYYY-MM-DD.json` (see the RE
 
 - Secret `BUTTONDOWN_API_KEY` (Buttondown → Settings → API) is required.
 - Repository variable `NEWSLETTER_MODE` (optional): `send` is the default for the daily run; `draft` saves each issue as a Buttondown draft for you to send by hand; `off` pauses it.
-- A manual "Run workflow" asks draft or send and defaults to draft, so a test never reaches subscribers by accident.
+- A manual "Run workflow" asks test, draft or send (default test) plus an optional date. **test** creates a Buttondown draft and has Buttondown email it only to the address you type, so you see the real sender; draft and test issues use a `preview-…` slug so they never block the 7 AM send.
 - Each issue has the slug `daily-YYYY-MM-DD`, so a re-run on the same day won't send twice.

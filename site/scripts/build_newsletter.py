@@ -31,10 +31,13 @@ NEWSLETTER_MODE decides what Buttondown does with it:
     draft (default)  saved as a draft; you review it in Buttondown and press Send
     send             sent to every subscriber at SEND_AT (7:00 AM Eastern) by Buttondown's
                      scheduler, or right away if the run starts after that time
+    test             saved as a draft and sent by Buttondown to TEST_TO only (e.g. your own
+                     address), so you see the real sender; subscribers get nothing
     off              nothing goes to Buttondown
 
-Each issue gets the slug daily-YYYY-MM-DD, so a second run on the same day does not
-create a second issue. Standard library only.
+In send mode each issue gets the slug daily-YYYY-MM-DD, so a second run on the same day
+does not create a second issue. Drafts and tests get a preview-... slug, so they never
+block the real send. Standard library only.
 """
 
 import argparse
@@ -640,6 +643,10 @@ def render(day, theme_name, note, number, sections, watch, reads, sep):
 
 def send_to_buttondown(subject, body, slug, mode, now, day):
     headers = {"Authorization": f"Token {os.environ['BUTTONDOWN_API_KEY']}", "Content-Type": "application/json"}
+    if mode != "send":   # drafts and tests must never take the slug the real send needs
+        slug = f"preview-{day.isoformat()}-{now:%H%M%S}"
+        if mode == "test":
+            subject = f"[Test] {subject}"
     payload = {"subject": subject, "body": body, "slug": slug, "status": "draft"}
     if mode == "send":
         headers["X-Buttondown-Live-Dangerously"] = "true"
@@ -654,6 +661,15 @@ def send_to_buttondown(subject, body, slug, mode, now, day):
             out = json.load(resp)
         when = f" for {payload['publish_date']}" if "publish_date" in payload else ""
         print(f"Buttondown: created {payload['status']}{when} {out.get('id')} '{subject}'")
+        if mode == "test":
+            to = [a.strip() for a in os.environ.get("TEST_TO", "").split(",") if a.strip()]
+            if not to:
+                sys.exit("NEWSLETTER_MODE=test needs TEST_TO (one or more email addresses)")
+            req = urllib.request.Request(f"{API}/{out['id']}/send-draft", data=json.dumps({"recipients": to}).encode(),
+                                         headers=headers, method="POST")
+            with urllib.request.urlopen(req, timeout=30):
+                pass
+            print(f"Buttondown: sent the test to {', '.join(to)} only")
     except urllib.error.HTTPError as err:
         detail = err.read().decode(errors="replace")[:500]
         if err.code in (400, 409) and any(k in detail.lower() for k in ("slug", "duplicate", "already")):
@@ -690,8 +706,8 @@ def main():
         print("Buttondown: skipped (the editor's override says to skip this day)")
         return
     mode = os.environ.get("NEWSLETTER_MODE", "draft").strip().lower() or "draft"
-    if mode not in ("draft", "send", "off"):
-        sys.exit(f"NEWSLETTER_MODE must be draft, send or off, not {mode!r}")
+    if mode not in ("draft", "send", "test", "off"):
+        sys.exit(f"NEWSLETTER_MODE must be draft, send, test or off, not {mode!r}")
     if args.no_send or mode == "off" or not os.environ.get("BUTTONDOWN_API_KEY"):
         print("Buttondown: skipped")
         return
