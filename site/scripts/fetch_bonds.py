@@ -122,11 +122,16 @@ def auctions():
     """The most recent coupon auctions (notes, bonds, TIPS), newest first."""
     since = (TODAY - dt.timedelta(days=200)).isoformat()
     # held auctions only: announced ones have no results yet
+    # Notes and bonds only (TIPS are notes or bonds too): with bills included, 200 days is more than one
+    # page, and the API returned the oldest page, so the table stuck at early October.
     rows = fiscal("v1/accounting/od/auctions_query", sort="-auction_date", **{
-        "page[size]": "300", "filter": f"auction_date:gte:{since},auction_date:lte:{TODAY.isoformat()}"})
-    if len(rows) < 20:  # the date filter misbehaved: take the newest records and filter here
-        rows = [r for r in fiscal("v1/accounting/od/auctions_query", sort="-auction_date", **{"page[size]": "300"})
+        "page[size]": "1000", "filter": f"auction_date:gte:{since},auction_date:lte:{TODAY.isoformat()},security_type:in:(Note,Bond)"})
+    newest = max((r.get("auction_date") or "" for r in rows), default="")
+    if len(rows) < 20 or newest < (TODAY - dt.timedelta(days=21)).isoformat():
+        # the filter misbehaved: take the newest records of all kinds and filter here
+        rows = [r for r in fiscal("v1/accounting/od/auctions_query", sort="-auction_date", **{"page[size]": "2000"})
                 if since <= (r.get("auction_date") or "") <= TODAY.isoformat()]
+    rows.sort(key=lambda r: r.get("auction_date") or "", reverse=True)
     out = []
     for r in rows:
         kind = (r.get("security_type") or "").strip()
@@ -147,7 +152,7 @@ def auctions():
                         btc=num(r.get("bid_to_cover_ratio")),
                         indirect=share("indirect_bidder_accepted"), direct=share("direct_bidder_accepted"),
                         dealer=share("primary_dealer_accepted")))
-    print(f"  auctions: {len(out)} coupon auctions since {since}", flush=True)
+    print(f"  auctions: {len(out)} coupon auctions since {since}, newest {out[0]['date'] if out else 'none'}", flush=True)
     return out
 
 
