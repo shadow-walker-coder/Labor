@@ -49,6 +49,12 @@ jobs:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
         run: python site/scripts/fetch_releases.py
+      - name: Build the bond market page (FRED, Federal Reserve and Treasury)
+        if: github.event.schedule != '0 14 * * 0,6'
+        continue-on-error: true   # keeps the previous bonds file if a source is down
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python site/scripts/fetch_bonds.py
       - name: Fetch crypto prices (CoinGecko)
         continue-on-error: true   # keeps the previous crypto file if CoinGecko is down or rate-limits the runner
         env:
@@ -69,6 +75,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add site/data/series.js
           [ -f site/data/news.js ] && git add site/data/news.js
+          [ -f site/bonds/data/bonds.js ] && git add site/bonds/data/bonds.js
           [ -f site/releases/data/releases.js ] && git add site/releases/data/releases.js
           [ -f site/crypto/data/crypto.js ] && git add site/crypto/data/crypto.js
           [ -f site/newsletter/latest.html ] && git add site/newsletter/latest.html

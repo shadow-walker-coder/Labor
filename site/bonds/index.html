@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bond market · Macro Moonshot</title>
+<meta name="description" content="Treasury yields and the curve, corporate credit spreads, auctions and supply, and a plain guide to investment grade versus junk.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../releases/releases.css">
+<link rel="stylesheet" href="bonds.css">
+</head>
+<body>
+<div class="topline"><div class="wrap"><span class="live" id="updated"></span><span class="src">Treasury, Federal Reserve and FRED data</span><a href="../index.html">← Macro Moonshot</a><a href="../releases/index.html" class="plain">Inside the releases</a><a href="../earnings/index.html" class="plain">Company earnings</a></div></div>
+<header class="wrap" id="top"><div class="mast">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--ink)"/><circle cx="43" cy="24" r="22" fill="var(--bg)"/><circle cx="50" cy="12" r="4" fill="var(--brand)"/></svg>
+    <h1>Bond <em>market</em></h1>
+  </div>
+  <p>What it costs the government and companies to borrow, and what lenders are worried about: Treasury yields and the shape of the curve, corporate credit spreads, auctions and who buys the debt, plus a plain guide to investment grade versus junk. The data refreshes every weekday.</p>
+</div></header>
+
+<div class="bar"><div class="wrap"><nav id="sections-nav" aria-label="Sections"></nav></div></div>
+
+<main class="wrap" id="main"></main>
+
+<div class="wrap">
+<section class="sec" id="primer">
+  <header class="sec-head"><h2>Investment grade vs junk</h2><p>Three agencies rate most bonds. S&amp;P and Fitch share one scale; Moody's uses its own. The line that matters sits between BBB-/Baa3 and BB+/Ba1.</p></header>
+  <div class="primer">
+    <div class="tbl-wrap">
+      <h3>The rating ladder</h3>
+      <table class="tbl plain ladder">
+        <thead><tr><th>S&amp;P / Fitch</th><th>Moody's</th><th>What it means</th><th>5-year default rate*</th></tr></thead>
+        <tbody>
+          <tr class="ig"><td>AAA</td><td>Aaa</td><td>Highest quality</td><td>~0.3%</td></tr>
+          <tr class="ig"><td>AA+ · AA · AA-</td><td>Aa1 · Aa2 · Aa3</td><td>Very strong</td><td>~0.3%</td></tr>
+          <tr class="ig"><td>A+ · A · A-</td><td>A1 · A2 · A3</td><td>Strong, somewhat sensitive to the cycle</td><td>~0.5%</td></tr>
+          <tr class="ig"><td>BBB+ · BBB · BBB-</td><td>Baa1 · Baa2 · Baa3</td><td>Adequate; the largest slice of the market</td><td>~1.5%</td></tr>
+          <tr class="divider"><td colspan="4">Investment grade above · High yield (junk) below</td></tr>
+          <tr class="hy"><td>BB+ · BB · BB-</td><td>Ba1 · Ba2 · Ba3</td><td>Speculative; fallen angels usually land here</td><td>~5–6%</td></tr>
+          <tr class="hy"><td>B+ · B · B-</td><td>B1 · B2 · B3</td><td>Highly speculative; the typical buyout borrower</td><td>~13–15%</td></tr>
+          <tr class="hy"><td>CCC+ · CCC · CCC-</td><td>Caa1 · Caa2 · Caa3</td><td>Substantial risk; needs good conditions to pay</td><td>~45%+</td></tr>
+          <tr class="hy"><td>CC · C · D</td><td>Ca · C</td><td>Near or in default</td><td>–</td></tr>
+        </tbody>
+      </table>
+      <p class="tbl-note">*Rough long-run cumulative 5-year default rates from S&amp;P's global corporate default studies. Treat them as orders of magnitude.</p>
+    </div>
+    <div class="explain">
+      <h3>Why the line matters</h3>
+      <p>Many pension funds, insurers and bank portfolios may hold only investment grade. When a bond drops below the line, a whole class of buyers has to sell, so the price often falls by more than the change in actual risk.</p>
+      <h3>Fallen angels and rising stars</h3>
+      <p>A fallen angel is cut from investment grade to junk; a rising star goes the other way. Index providers use the middle or the average of the three ratings, so one agency's downgrade rarely pushes a bond into junk on its own.</p>
+      <h3>What a spread is</h3>
+      <p>A spread is the extra yield a corporate bond pays over a Treasury of the same maturity, the market's price for the risk of not being paid back. 100 basis points (bp) is one percentage point. Wider spreads mean more fear.</p>
+      <h3>CLOs, CDOs and private credit</h3>
+      <p>A CDO pools debt and slices it into tranches that are paid in order: the top (AAA) slice first, the equity slice last and first to take losses. The 2007–08 versions held subprime mortgage bonds. A CLO is the same structure built from about 200 loans to companies; CLOs now own most US leveraged loans, which makes them the main channel for junk-loan stress. Private credit funds lend directly to mid-sized companies and hold the loans, so trouble shows up as defaults and limits on withdrawals rather than in daily prices.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="links">
+  <header class="sec-head"><h2>Live data elsewhere</h2><p>Some of the most-watched credit numbers are licensed and can't be republished here. These free pages carry them.</p></header>
+  <div class="links">
+    <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2" target="_blank" rel="noopener">High-yield (junk) spread<span>ICE BofA index on FRED</span></a>
+    <a href="https://fred.stlouisfed.org/series/BAMLC0A0CM" target="_blank" rel="noopener">Investment-grade spread<span>ICE BofA index on FRED</span></a>
+    <a href="https://fred.stlouisfed.org/series/BAMLH0A3HYC" target="_blank" rel="noopener">CCC and lower spread<span>ICE BofA index on FRED</span></a>
+    <a href="https://fred.stlouisfed.org/series/BAMLC0A4CBBB" target="_blank" rel="noopener">BBB spread<span>ICE BofA index on FRED</span></a>
+    <a href="https://fred.stlouisfed.org/series/BAA10Y" target="_blank" rel="noopener">Baa corporate minus 10-year Treasury<span>Moody's on FRED</span></a>
+    <a href="https://www.newyorkfed.org/research/policy/cmdi" target="_blank" rel="noopener">Corporate Bond Market Distress Index<span>New York Fed</span></a>
+    <a href="https://www.treasurydirect.gov/auctions/upcoming/" target="_blank" rel="noopener">Upcoming Treasury auctions<span>TreasuryDirect</span></a>
+    <a href="https://www.federalreserve.gov/releases/h15/" target="_blank" rel="noopener">Daily Treasury yields<span>Federal Reserve H.15</span></a>
+    <a href="https://www.sifma.org/research/statistics/us-corporate-bonds-statistics/" target="_blank" rel="noopener">Corporate bond issuance<span>SIFMA</span></a>
+    <a href="https://yardeni.com/tools/private-credit-monitor" target="_blank" rel="noopener">Private credit events<span>Yardeni monitor</span></a>
+  </div>
+</section>
+</div>
+
+<footer class="wrap">
+  <p class="note">Treasury yields from the Federal Reserve's H.15 release and the U.S. Treasury via <a href="https://fred.stlouisfed.org" target="_blank" rel="noopener">FRED</a>; auctions and the average interest rate on federal debt from Treasury's <a href="https://fiscaldata.treasury.gov" target="_blank" rel="noopener">Fiscal Data</a>; the GZ spread and excess bond premium from the <a href="https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html" target="_blank" rel="noopener">Federal Reserve Board</a>; high-grade corporate yields from Treasury's HQM curve; credit conditions from the Chicago Fed. Market notes are hand-kept from the linked reports. The calm, elevated and stressed bands are Macro Moonshot's rules of thumb, not an official standard. Not investment advice.</p>
+</footer>
+<script src="data/bonds.js"></script>
+<script src="bonds.js"></script>
+</body>
+</html>

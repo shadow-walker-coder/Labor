@@ -20,6 +20,7 @@ as hand-written SVG.
 | `data/series.js` | Data snapshot (generated, do not edit by hand) |
 | `scripts/series_config.py` | **The list of indicators.** Add or remove series here |
 | `scripts/fetch_data.py` | Pulls every configured series from the FRED API |
+| `bonds/` | "Bond market": Treasury yields and the curve, corporate credit (Fed GZ spread, excess bond premium, Treasury HQM curve), auctions and supply, hand-kept market notes and a ratings primer, built by `scripts/fetch_bonds.py` |
 | `releases/` | "Inside the releases": CPI, PCE and GDP, jobs, JOLTS and AI exposure in detail, built by `scripts/fetch_releases.py` straight from the BLS and BEA |
 | `scripts/agencies.py` | Gets the newest months of CPI, jobs, PCE and retail sales straight from BLS, BEA and Census |
 | `../.github/workflows/site.yml` | Refreshes the data every weekday and deploys to GitHub Pages |
@@ -67,6 +68,16 @@ on that page, recomputed from about 110 BLS series and three BEA tables. It runs
 (the 14:00 UTC refresh). A section whose agency can't be reached keeps its previous data.
 Each February, add the new BLS relative-importance row to `RELATIVE_IMPORTANCE` in that script
 (it weights the CPI contributions chart).
+
+### Bond market
+
+`scripts/fetch_bonds.py` writes `bonds/data/bonds.js` every weekday run from FRED (Treasury yields,
+TIPS, the Fed's term premium, Treasury's HQM corporate curve, the Chicago Fed credit index, holdings
+and Z.1 corporate debt), the Fed Board's excess bond premium CSV and Treasury's Fiscal Data API
+(auctions, average interest rate). A source that is down keeps its previous data.
+ICE BofA and Moody's spreads are deliberately not republished (their FRED licences forbid it);
+the page links to them. Deals, headlines and private credit figures are hand-kept in
+`bonds/data/desk.json`: edit it and change `as_of` to update them.
 
 One-time setup:
 
