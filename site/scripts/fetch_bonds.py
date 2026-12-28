@@ -120,7 +120,7 @@ def first(rec, *names):
 
 def auctions():
     """The most recent coupon auctions (notes, bonds, TIPS), newest first."""
-    since = (TODAY - dt.timedelta(days=75)).isoformat()
+    since = (TODAY - dt.timedelta(days=200)).isoformat()
     # held auctions only: announced ones have no results yet
     rows = fiscal("v1/accounting/od/auctions_query", sort="-auction_date", **{
         "page[size]": "300", "filter": f"auction_date:gte:{since},auction_date:lte:{TODAY.isoformat()}"})
@@ -128,6 +128,8 @@ def auctions():
         rows = [r for r in fiscal("v1/accounting/od/auctions_query", sort="-auction_date", **{"page[size]": "300"})
                 if since <= (r.get("auction_date") or "") <= TODAY.isoformat()]
     from collections import Counter
+    for r in rows[:40]:
+        print("   ", r.get("auction_date"), r.get("security_type"), r.get("security_term"), r.get("high_yield"), r.get("high_investment_rate"), r.get("avg_med_yield"), flush=True)
     print(f"  sample: { {k: v for k, v in (rows[-1] if rows else {}).items() if k in ('auction_date', 'security_type', 'security_term', 'high_yield', 'bid_to_cover_ratio', 'offering_amt', 'comp_accepted', 'indirect_bidder_accepted', 'reopening')} }", flush=True)
     print(f"  auction rows: {len(rows)}; types {Counter((r.get('security_type'), r.get('high_yield') not in (None, '', 'null')) for r in rows)}", flush=True)
     out = []
@@ -374,11 +376,11 @@ def supply_section(d, auc, rate):
         text.append(f"The most recent coupon auction was the {a0['label']} on {day(a0['date'])}: "
                     f"{'$' + format(round(a0['size'] / 1e9), ',') + ' billion' if a0['size'] else ''} sold at {pct(a0['high_yield'], 3)}"
                     + (f" with {a0['btc']:.2f} dollars bid for every dollar on offer." if a0['btc'] else "."))
-        btcs = [a["btc"] for a in auc if a["btc"]]
+        btcs = [a["btc"] for a in auc[:14] if a["btc"]]
         if btcs:
-            text.append(f"Across the {len(auc)} note, bond and TIPS auctions of the past ten weeks, bid-to-cover averaged {statistics.mean(btcs):.2f}; "
+            text.append(f"Across the last {min(len(auc), 14)} note, bond and TIPS auctions, bid-to-cover averaged {statistics.mean(btcs):.2f}; "
                         "around 2.4 to 2.6 is normal, and lower means thinner demand.")
-        dl = [a["dealer"] for a in auc if a["dealer"] is not None]
+        dl = [a["dealer"] for a in auc[:14] if a["dealer"] is not None]
         if dl:
             text.append(f"Primary dealers, who must bid and take what others don't, were left with {statistics.mean(dl):.1f}% on average. "
                         "A high dealer share is a sign of weak outside demand.")
