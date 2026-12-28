@@ -121,9 +121,14 @@ def first(rec, *names):
 def auctions():
     """The most recent coupon auctions (notes, bonds, TIPS), newest first."""
     since = (TODAY - dt.timedelta(days=75)).isoformat()
+    # held auctions only: announced ones have no results yet
     rows = fiscal("v1/accounting/od/auctions_query", sort="-auction_date", **{
-        "page[size]": "200", "filter": f"auction_date:gte:{since}"})
+        "page[size]": "300", "filter": f"auction_date:gte:{since},auction_date:lte:{TODAY.isoformat()}"})
+    if len(rows) < 20:  # the date filter misbehaved: take the newest records and filter here
+        rows = [r for r in fiscal("v1/accounting/od/auctions_query", sort="-auction_date", **{"page[size]": "300"})
+                if since <= (r.get("auction_date") or "") <= TODAY.isoformat()]
     from collections import Counter
+    print(f"  sample: { {k: v for k, v in (rows[-1] if rows else {}).items() if k in ('auction_date', 'security_type', 'security_term', 'high_yield', 'bid_to_cover_ratio', 'offering_amt', 'comp_accepted', 'indirect_bidder_accepted', 'reopening')} }", flush=True)
     print(f"  auction rows: {len(rows)}; types {Counter((r.get('security_type'), r.get('high_yield') not in (None, '', 'null')) for r in rows)}", flush=True)
     out = []
     for r in rows:
