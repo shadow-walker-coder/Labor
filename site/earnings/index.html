@@ -364,6 +364,33 @@ table.seg { width: 100%; min-width: 720px; border-collapse: collapse; background
 .signup button:hover { opacity: 0.88; }
 .signup input:focus-visible, .signup button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .signup-fine { margin: 8px 0 0; font: 12px var(--mono); color: var(--muted); }
+
+/* ---------- news that could move earnings */
+.en { display: grid; gap: 14px; padding-block: 12px 4px; }
+.en-stamp { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font: 500 12px var(--mono); color: var(--muted); }
+.en-stamp .stale { color: var(--strained); font-weight: 600; }
+.en-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.en-chips button { font: 500 12px var(--body); color: var(--ink-2); background: var(--card); border: 1px solid var(--rule); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+.en-chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.en-chips button .n { font-family: var(--mono); opacity: .7; margin-left: 4px; }
+.en-list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--rule); border-radius: 10px; }
+.en-item { padding: 14px 16px; border-top: 1px solid var(--rule); display: grid; gap: 5px; }
+.en-item:first-child { border-top: 0; }
+.en-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font: 500 12px var(--mono); color: var(--muted); }
+.en-new { font: 700 10.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--accent); border-radius: 4px; padding: 2px 6px; }
+.en-ch { font: 600 10.5px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 2px 6px; }
+.en-filing { color: var(--steady); background: var(--steady-bg); }
+.en-item h3 { margin: 0; font: 600 18px/1.3 var(--display); }
+.en-item h3 a { color: var(--ink); text-decoration: none; }
+.en-item h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.en-who { font-size: 13px; color: var(--ink-2); }
+.en-who a { color: var(--ink-2); }
+.en-why { font-size: 13px; color: var(--muted); max-width: 80ch; }
+.en-empty { padding: 18px 16px; color: var(--muted); }
+.en-note { font-size: 13px; color: var(--muted); max-width: 80ch; margin: 0; }
+.en-strip { display: grid; gap: 0; }
+.en-strip .en-item h3 { font-size: 16px; }
+.en-more { font: 600 13px var(--body); color: var(--accent); }
 </style>
 </head>
 <body>
@@ -387,6 +414,7 @@ table.seg { width: 100%; min-width: 720px; border-collapse: collapse; background
 </section>
 </div>
 <script src="data/earnings.js"></script>
+<script src="data/earnings_news.js"></script>
 <script>
 /* Retail Earnings Monitor: renders window.RETAIL_DATA (built by scripts/build.py).
    No framework, no build step. Charts are small hand-written SVG / HTML. */
@@ -728,15 +756,85 @@ table.seg { width: 100%; min-width: 720px; border-collapse: collapse; background
     </section>`;
   }
 
+
+  // ---------- news that could move earnings (data/earnings_news.js, built by scripts/fetch_earnings_news.py)
+  const N = window.EARNINGS_NEWS || { items: [], channels: [] };
+  const CHN = Object.fromEntries((N.channels || []).map((c) => [c.key, c]));
+  const catOf = Object.fromEntries(D.retailers.map((r) => [r.ticker, r.category]));
+  const NEW_HOURS = 6;  // "New" only for items this fresh when the page is opened
+  const hoursAgo = (iso) => (Date.now() - new Date(iso).getTime()) / 36e5;
+  const ago = (iso) => {
+    const h = hoursAgo(iso);
+    if (h < 1) return `${Math.max(1, Math.round(h * 60))} min ago`;
+    if (h < 24) return `${Math.round(h)} hr ago`;
+    const d = Math.round(h / 24); return `${d} day${d > 1 ? "s" : ""} ago`;
+  };
+  const clock = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  let newsFilter = "all";
+
+  function newsStamp() {
+    if (!N.updated) return `<div class="en-stamp">No headlines collected yet. They are checked several times each weekday.</div>`;
+    const h = hoursAgo(N.updated);
+    return `<div class="en-stamp"><span>Headlines checked ${ago(N.updated)} · ${esc(clock(N.updated))}</span>
+      <span>Last ${N.window_days || 3} days · updated several times each weekday, not live</span>
+      ${h > 30 ? `<span class="stale">The last check was more than a day ago, so newer stories may be missing.</span>` : ""}</div>`;
+  }
+
+  function newsItem(it, { why = true } = {}) {
+    const fresh = hoursAgo(it.published) <= NEW_HOURS;
+    const names = (it.companies || []).filter((t) => retailers[t]);
+    const who = [
+      ...names.map((t) => `<a href="#${catOf[t]}">${esc(retailers[t].name)}</a>`),
+      ...(it.sectors || []).filter((s) => !(names.length && it.kind === "filing")).map(esc),
+    ];
+    const ch = (it.channels || []).map((k) => CHN[k]).filter(Boolean);
+    return `<li class="en-item">
+      <div class="en-meta">${fresh ? `<span class="en-new">New</span>` : ""}<span title="${esc(clock(it.published))}">${ago(it.published)}</span><span>${esc(it.source)}</span>
+        ${it.kind === "filing" ? `<span class="en-ch en-filing">Company filing</span>` : ""}${ch.map((c) => `<span class="en-ch">${esc(c.name)}</span>`).join("")}</div>
+      <h3><a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
+      ${who.length ? `<div class="en-who">Could affect: ${who.join(" · ")}</div>` : ""}
+      ${why && ch[0] ? `<div class="en-why">Why this kind of news matters: ${esc(ch[0].why)}</div>` : ""}
+    </li>`;
+  }
+
+  function newsPage() {
+    const items = [...(N.items || [])].sort((a, b) => b.published.localeCompare(a.published));  // newest first
+    const counts = {};
+    items.forEach((it) => (it.channels || []).forEach((k) => (counts[k] = (counts[k] || 0) + 1)));
+    if (items.some((it) => it.kind === "filing")) counts.filing = items.filter((it) => it.kind === "filing").length;
+    const chips = [["all", "All", items.length], ...(N.channels || []).filter((c) => counts[c.key]).map((c) => [c.key, c.name, counts[c.key]]),
+      ...(counts.filing ? [["filing", "Company filings", counts.filing]] : [])];
+    const shown = items.filter((it) => newsFilter === "all" || (newsFilter === "filing" ? it.kind === "filing" : (it.channels || []).includes(newsFilter)));
+    return `<section class="wrap en">
+      ${newsStamp()}
+      ${items.length ? `<div class="en-chips" role="group" aria-label="Filter by kind of news">${chips.map(([k, l, n]) =>
+        `<button type="button" data-news="${k}" aria-pressed="${newsFilter === k}">${esc(l)}<span class="n">${n}</span></button>`).join("")}</div>` : ""}
+      <ul class="en-list">${shown.length ? shown.map((it) => newsItem(it)).join("") : `<li class="en-empty">Nothing in the last few days for this filter.</li>`}</ul>
+      <p class="en-note">Headlines come from the outlets' public RSS feeds and link to the original story; company filings come from SEC EDGAR (8-K reports from the ${D.retailers.length} companies on this page). Tags are matched on the headline's own words, so they say what kind of news it is, not what the article concludes. The "why" line explains that kind of news in general; read the story for the details.</p>
+    </section>`;
+  }
+
+  // A few of the newest company-level items, for the summary page and each sector page.
+  function newsStrip(filter, title, n = 3) {
+    const items = (N.items || []).filter(filter).sort((a, b) => b.published.localeCompare(a.published)).slice(0, n);
+    if (!items.length) return "";
+    return `<section class="wrap sec"><div class="sec-head"><div class="eyebrow">${esc(title)}${N.updated ? ` · checked ${ago(N.updated)}` : ""}</div></div>
+      <ul class="en-list en-strip">${items.map((it) => newsItem(it, { why: false })).join("")}</ul>
+      <p><a class="en-more" href="#news">All news that could move earnings →</a></p></section>`;
+  }
+
   // ---------- pages
   const PAGES = [
     { key: "summary", label: "Executive summary", short: "Summary",
       lead: "What the latest earnings say about the U.S. consumer, on one page.",
-      body: () => briefing() + heatmap() + themesPanel() },
+      body: () => briefing() + newsStrip((it) => (it.companies || []).length || (it.channels || []).includes("outlook"), "In the news") + heatmap() + themesPanel() },
+    { key: "news", label: "News that could move earnings", short: "News",
+      lead: "Recent headlines and company filings about the things that move profits: outlooks, tariffs, deals, rules, interest rates, costs and demand. Each one says who it could affect.",
+      body: () => newsPage() },
     ...D.categories.map((c) => ({
       key: c.key, label: c.name, short: c.short, lead: c.reads,
       head: () => glance(D.retailers.filter((r) => r.category === c.key)),
-      body: () => categoryPage(c),
+      body: () => newsStrip((it) => (it.companies || []).some((t) => catOf[t] === c.key), `${c.short} in the news`) + categoryPage(c),
     })),
     { key: "calendar", label: "Earnings calendar", short: "Calendar",
       lead: "Next scheduled reports. Dates marked estimated have not been confirmed by the company.",
@@ -801,6 +899,8 @@ table.seg { width: 100%; min-width: 720px; border-collapse: collapse; background
     if (step) go(page + Number(step.dataset.step));
     const g = e.target.closest("a.g");
     if (g) { e.preventDefault(); document.querySelector(g.getAttribute("href"))?.scrollIntoView({ block: "start" }); }
+    const nf = e.target.closest("[data-news]");
+    if (nf) { newsFilter = nf.dataset.news; showPage(page, { scroll: false }); document.querySelector(`[data-news="${newsFilter}"]`)?.focus(); }
   });
   document.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

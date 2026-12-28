@@ -10,6 +10,9 @@ on:
     - cron: "0 10 * * 1-5"   # weekdays before the 7 AM ET email, so the site matches it
     - cron: "0 14 * * 1-5"   # weekdays, after the 8:30 AM ET releases (CPI, jobs, retail sales)
     - cron: "0 16 * * 1-5"   # weekdays, after the 10:00 AM ET releases (JOLTS, some BEA)
+    - cron: "0 18 * * 1-5"   # weekdays, 1 PM ET: midday news that could move earnings
+    - cron: "30 21 * * 1-5"  # weekdays, 4:30 PM ET: after-the-close earnings reports and filings
+    - cron: "0 0 * * 2-6"    # weekdays, 7 PM ET: evening news and filings
     - cron: "0 14 * * 0,6"   # weekends: crypto prices only (crypto trades every day, and CoinGecko asks for a refresh at least every 24 hours)
   workflow_dispatch:
 
@@ -70,6 +73,10 @@ jobs:
         if: github.event.schedule != '0 14 * * 0,6'
         continue-on-error: true   # a news outage should never block the data refresh or deploy
         run: python site/scripts/fetch_news.py
+      - name: Fetch news that could move earnings (headlines and SEC 8-K filings)
+        if: github.event.schedule != '0 14 * * 0,6'
+        continue-on-error: true   # keeps the previous file if the feeds or EDGAR are down
+        run: python site/scripts/fetch_earnings_news.py
       - name: Write the Daily Insights preview
         if: github.event.schedule != '0 14 * * 0,6'
         continue-on-error: true   # newsletter/latest.html only; sending lives in newsletter.yml
@@ -81,6 +88,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add site/data/series.js
           [ -f site/data/news.js ] && git add site/data/news.js
+          [ -f site/earnings/data/earnings_news.js ] && git add site/earnings/data/earnings_news.js
           [ -f site/bonds/data/bonds.js ] && git add site/bonds/data/bonds.js
           [ -f site/releases/data/releases.js ] && git add site/releases/data/releases.js
           [ -f site/crypto/data/crypto.js ] && git add site/crypto/data/crypto.js
