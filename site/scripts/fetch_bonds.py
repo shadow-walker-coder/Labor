@@ -154,12 +154,11 @@ def cmdi_data():
         sheets = xlsx_rows(r.read())
     out = {}
     for name, rows in sheets.items():
-        print(f"  CMDI sheet {name!r}: {len(rows)} rows; first rows {rows[:4]}", flush=True)
-        head_i = next((i for i, r in enumerate(rows[:15]) if r and any(isinstance(c, str) and "date" in c.lower() for c in r)), None)
+        head_i = next((i for i, r in enumerate(rows[:15]) if r and any(isinstance(c, str) and ("date" in c.lower() or c.lower().startswith("eow")) for c in r)), None)
         if head_i is None:
             continue
         head = [(c or "").strip().lower() for c in rows[head_i]]
-        dcol = next(i for i, c in enumerate(head) if "date" in c)
+        dcol = next(i for i, c in enumerate(head) if "date" in c or c.startswith("eow"))
         for i, h in enumerate(head):
             key = ("hy" if ("hy" in h or "high" in h) else "ig" if ("ig" in h or "investment" in h)
                    else "market" if ("cmdi" in h or "market" in h or "index" in h) else None)
