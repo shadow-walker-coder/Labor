@@ -123,14 +123,14 @@ def auctions():
     since = (TODAY - dt.timedelta(days=75)).isoformat()
     rows = fiscal("v1/accounting/od/auctions_query", sort="-auction_date", **{
         "page[size]": "200", "filter": f"auction_date:gte:{since}"})
-    if rows:
-        print(f"  auction fields: {sorted(rows[0].keys())[:60]}", flush=True)
+    from collections import Counter
+    print(f"  auction rows: {len(rows)}; types {Counter((r.get('security_type'), r.get('high_yield') not in (None, '', 'null')) for r in rows)}", flush=True)
     out = []
     for r in rows:
         kind = (r.get("security_type") or "").strip()
         tips = (r.get("inflation_index_security") or "").strip().lower() == "yes" or "TIPS" in kind
         frn = (r.get("floating_rate") or "").strip().lower() == "yes" or "FRN" in kind
-        if kind not in ("Note", "Bond", "TIPS Note", "TIPS Bond") and not tips or frn or kind in ("Bill", "CMB"):
+        if frn or kind.lower() in ("bill", "cmb") or (r.get("cash_management_bill_cmb") or "").lower() == "yes":
             continue
         hy = num(first(r, "high_yield", "high_investment_rate"))
         if hy is None:
@@ -205,6 +205,10 @@ def diff(a, b):
     return [(d, v - mb[d]) for d, v in a if d in mb]
 
 
+def curve_label(x):
+    return "Inverted" if x < 0 else "Flat" if x < 0.5 else "Upward"
+
+
 def tone_of(x, calm, stress):
     """good below calm, concern above stress, watch between (for gauges where higher is worse)."""
     return "good" if x < calm else "concern" if x >= stress else "watch"
@@ -267,11 +271,11 @@ def treasury_section(d):
         dict(name="10-year Treasury yield", value=pct(y10), tone="info",
              note=f"{'Up' if y10 >= y10_1y else 'Down'} {abs(round((y10 - y10_1y) * 100))} bp from a year ago. The benchmark that mortgages and corporate bonds are priced off.",
              src="DGS10", when=day(asof)),
-        dict(name="Curve: 10-year minus 2-year", value=bp(s210), tone="concern" if s210 < 0 else "watch" if s210 < 0.5 else "good",
+        dict(name="Curve: 10-year minus 2-year", value=bp(s210), tone="concern" if s210 < 0 else "info", label=curve_label(s210),
              note="Below zero (inverted) has preceded most recessions. Under +50 bp is flat by historical standards.", src="T10Y2Y", when=day(asof)),
-        dict(name="Curve: 10-year minus 3-month", value=bp(s3m), tone="concern" if s3m < 0 else "watch" if s3m < 0.5 else "good",
+        dict(name="Curve: 10-year minus 3-month", value=bp(s3m), tone="concern" if s3m < 0 else "info", label=curve_label(s3m),
              note="The New York Fed's preferred recession signal.", src="T10Y3M", when=day(asof)),
-        dict(name="10-year real yield", value=pct(real), tone="watch" if real >= 2 else "info",
+        dict(name="10-year real yield", value=pct(real), tone="info", label="High" if real >= 2 else "",
              note="Inflation-adjusted yield on 10-year TIPS. Above 2% is high by post-2008 standards and squeezes borrowers.", src="DFII10",
              when=day(last(d["DFII10_d"])[0]) if d["DFII10_d"] else ""),
     ]
@@ -329,12 +333,13 @@ def corporate_section(d, eb):
     if nf:
         n = last(nf)
         text.append(f"The Chicago Fed's credit conditions gauge reads {n[1]:+.2f}: "
-                    + ("credit is easier to get than average." if n[1] < 0 else "credit is tighter than average."))
+                    + ("credit is about as easy to get as usual." if abs(n[1]) < 0.1 else
+                       "credit is easier to get than average." if n[1] < 0 else "credit is tighter than average."))
         charts.append({"kind": "line", "title": "Credit conditions (Chicago Fed)", "unit": "index", "target": 0, "target_label": "Average",
                        "series": [ser("Credit subindex of the NFCI", nf, 2)], "source": "Federal Reserve Bank of Chicago via FRED",
                        "note": "Above zero means tighter than average."})
-        gauges.append(dict(name="Credit conditions (Chicago Fed)", value=f"{n[1]:+.2f}", tone=tone_of(n[1], 0, 0.5),
-                           note="Below 0 means credit is easier than average.", src="NFCICREDIT", when=day(n[0])))
+        gauges.append(dict(name="Credit conditions (Chicago Fed)", value=f"{n[1]:+.2f}", tone=tone_of(n[1], 0.1, 0.5),
+                           note="0 is average; below 0 is easier than usual. Under +0.1 calm, above +0.5 stressed.", src="NFCICREDIT", when=day(n[0])))
     debt = d["NCBDBIQ027S"]
     if debt:
         b = last(debt)

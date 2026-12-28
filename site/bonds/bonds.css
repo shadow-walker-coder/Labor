@@ -46,3 +46,4 @@
 .links a { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 500; font-size: 14px; }
 .links a:hover { color: var(--accent); }
 .links a span { display: block; font: 12px var(--mono); color: var(--muted); font-weight: 400; }
+.gauge .tag.info { color: var(--accent); background: var(--accent-soft); }

@@ -222,7 +222,7 @@
   function stressSection() {
     const v = R.verdict || {};
     const tiles = (R.gauges || []).map((g) =>
-      `<div class="gauge"><div class="g-top"><span class="g-name">${esc(g.name)}</span>${TONE[g.tone] ? `<span class="tag ${esc(g.tone)}">${TONE[g.tone]}</span>` : ""}</div>` +
+      `<div class="gauge"><div class="g-top"><span class="g-name">${esc(g.name)}</span>${(g.label || TONE[g.tone]) ? `<span class="tag ${esc(g.tone)}">${esc(g.label || TONE[g.tone])}</span>` : ""}</div>` +
       `<div class="g-val">${esc(g.value)}</div><p>${esc(g.note)}</p><div class="src">${esc(g.src)} · ${esc(g.when)}</div></div>`).join("");
     const sec = document.createElement("section");
     sec.className = "sec"; sec.id = "stress";
