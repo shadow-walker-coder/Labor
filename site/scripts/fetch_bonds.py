@@ -99,6 +99,83 @@ def ebp_data():
     return out
 
 
+CMDI_XLSX = "https://www.newyorkfed.org/medialibrary/research/interactives/cmdi/downloads/Market%20CMDI.xlsx"
+
+
+def xlsx_rows(blob):
+    """Rows of every sheet in an .xlsx file, as {sheet name: [[cell, ...], ...]} (standard library only)."""
+    import re
+    import zipfile
+    import xml.etree.ElementTree as ET
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    z = zipfile.ZipFile(io.BytesIO(blob))
+    shared = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall("m:si", ns):
+            shared.append("".join(t.text or "" for t in si.iter("{%s}t" % ns["m"])))
+    wb = ET.fromstring(z.read("xl/workbook.xml"))
+    rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+    target = {r.get("Id"): r.get("Target") for r in rels}
+    out = {}
+    for sh in wb.find("m:sheets", ns):
+        rid = sh.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id")
+        path = "xl/" + target[rid].lstrip("/").replace("xl/", "", 1)
+        rows = []
+        for row in ET.fromstring(z.read(path)).iter("{%s}row" % ns["m"]):
+            cells = {}
+            for c in row.findall("m:c", ns):
+                col = re.match(r"[A-Z]+", c.get("r")).group()
+                idx = 0
+                for ch in col:
+                    idx = idx * 26 + ord(ch) - 64
+                v = c.find("m:v", ns)
+                val = None if v is None else v.text
+                if c.get("t") == "s" and val is not None:
+                    val = shared[int(val)]
+                elif c.get("t") == "inlineStr":
+                    val = "".join(t.text or "" for t in c.iter("{%s}t" % ns["m"]))
+                cells[idx - 1] = val
+            rows.append([cells.get(i) for i in range(max(cells) + 1)] if cells else [])
+        out[sh.get("name")] = rows
+    return out
+
+
+def cmdi_data():
+    """The New York Fed's Corporate Bond Market Distress Index: {"market": [...], "ig": [...], "hy": [...]}, weekly."""
+    req = urllib.request.Request(CMDI_XLSX, headers={"User-Agent": "macro-moonshot-data-refresh"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        sheets = xlsx_rows(r.read())
+    out = {}
+    for name, rows in sheets.items():
+        print(f"  CMDI sheet {name!r}: {len(rows)} rows; first rows {rows[:4]}", flush=True)
+        head_i = next((i for i, r in enumerate(rows[:15]) if r and any(isinstance(c, str) and "date" in c.lower() for c in r)), None)
+        if head_i is None:
+            continue
+        head = [(c or "").strip().lower() for c in rows[head_i]]
+        dcol = next(i for i, c in enumerate(head) if "date" in c)
+        for i, h in enumerate(head):
+            key = ("hy" if ("hy" in h or "high" in h) else "ig" if ("ig" in h or "investment" in h)
+                   else "market" if ("cmdi" in h or "market" in h or "index" in h) else None)
+            if i == dcol or key is None or key in out:
+                continue
+            series = []
+            for r in rows[head_i + 1:]:
+                if len(r) <= max(i, dcol) or r[dcol] in (None, "") or num(r[i]) is None:
+                    continue
+                d = r[dcol]
+                if num(d) is not None:  # Excel serial date
+                    d = (dt.date(1899, 12, 30) + dt.timedelta(days=int(float(d)))).isoformat()
+                else:
+                    d = str(d)[:10]
+                series.append((d, num(r[i])))
+            if series:
+                out[key] = sorted(series)
+    print(f"  CMDI: { {k: (len(v), v[-1]) for k, v in out.items()} }", flush=True)
+    if "market" not in out:
+        raise ValueError("no CMDI column found")
+    return out
+
+
 def fiscal(path, **params):
     url = f"{FISCAL}/{path}?{urllib.parse.urlencode(params)}"
     return get(url)["data"]
@@ -287,9 +364,32 @@ def treasury_section(d):
             "text": text, "charts": charts, "tables": [table]}, gauges, dict(y10=y10, s210=s210, real=real)
 
 
-def corporate_section(d, eb):
+def corporate_section(d, eb, cm=None):
     hqm = diff(d["HQMCB10YR"], d["GS10"])
     text, charts, gauges = [], [], []
+    if cm:
+        m = last(cm["market"])
+        parts = [f"The New York Fed's Corporate Bond Market Distress Index, which runs from 0 (calm) to 1 (2008-style seizure), reads {m[1]:.2f} for the whole market"]
+        if cm.get("hy"):
+            h, h1 = last(cm["hy"]), back(cm["hy"], 3)[1]
+            parts.append(f", {h[1]:.2f} for junk bonds" + (f" ({'up' if h[1] >= h1 else 'down'} from {h1:.2f} three months earlier)" if h1 is not None else ""))
+        if cm.get("ig"):
+            parts.append(f" and {last(cm['ig'])[1]:.2f} for investment grade")
+        text.append("".join(parts) + f" (week of {day(m[0])}).")
+        lines = [ser("Whole market", [o for o in cm["market"] if o[0] >= LONG], 3)]
+        if cm.get("ig"):
+            lines.append(ser("Investment grade", [o for o in cm["ig"] if o[0] >= LONG], 3))
+        if cm.get("hy"):
+            lines.append(ser("High yield (junk)", [o for o in cm["hy"] if o[0] >= LONG], 3))
+        charts.append({"kind": "line", "title": "Corporate bond market distress (New York Fed)", "unit": "index, 0 to 1", "series": lines,
+                       "source": "Federal Reserve Bank of New York, Corporate Bond Market Distress Index", "weekly": True,
+                       "note": "Weekly. Blends issuance, pricing and trading conditions. It neared 1 in late 2008 and spiked again in March 2020."})
+        gauges.append(dict(name="Bond market distress (NY Fed)", value=f"{m[1]:.2f}", tone=tone_of(m[1], 0.2, 0.4),
+                           note="0 is calm, 1 is a 2008-style seizure. Below 0.2 calm, above 0.4 stressed.", src="NY Fed CMDI", when=day(m[0])))
+        if cm.get("hy"):
+            h = last(cm["hy"])
+            gauges.append(dict(name="Junk bond distress (NY Fed)", value=f"{h[1]:.2f}", tone=tone_of(h[1], 0.2, 0.4),
+                               note="The high-yield part of the same index, where trouble usually shows first.", src="NY Fed CMDI", when=day(h[0])))
     if eb and eb["gz"]:
         gz, ebp_, prob = eb["gz"], eb["ebp"], eb["prob"]
         med = statistics.median(v for _, v in gz)
@@ -415,7 +515,8 @@ def supply_section(d, auc, rate):
 
 
 def verdict(treas, gauges):
-    credit = [g for g in gauges if g["name"] in ("Excess bond premium", "Corporate credit spread (GZ)", "High-grade corporate spread", "Credit conditions (Chicago Fed)")]
+    credit = [g for g in gauges if g["name"] in ("Excess bond premium", "Corporate credit spread (GZ)", "High-grade corporate spread",
+                                                  "Credit conditions (Chicago Fed)", "Bond market distress (NY Fed)", "Junk bond distress (NY Fed)")]
     bad = sum(g["tone"] == "concern" for g in credit)
     watch = sum(g["tone"] == "watch" for g in credit)
     tone = "concern" if bad >= 2 else "watch" if bad or watch >= 2 else "good"
@@ -466,17 +567,21 @@ def main():
             return None
 
     eb = safe("excess bond premium", ebp_data)
+    cm = safe("NY Fed distress index", cmdi_data)
     auc = safe("auctions", auctions)
     rate = safe("average interest rate", avg_rate)
 
     treas, g1, tvals = treasury_section(d)
-    corp, g2 = corporate_section(d, eb)
+    corp, g2 = corporate_section(d, eb, cm)
     supply = supply_section(d, auc, rate)
     # a part whose source was down keeps what the last good run had
     if eb is None and "corporate" in old_secs:
         keep = [c for c in old_secs["corporate"]["charts"] if c.get("source", "").startswith("Federal Reserve Board")]
         corp["charts"] = keep + corp["charts"]
         g2 = [g for g in old.get("gauges", []) if g["src"] in ("Fed GZ", "Fed EBP")] + g2
+    if cm is None and "corporate" in old_secs:
+        corp["charts"] = [c for c in old_secs["corporate"]["charts"] if c.get("source", "").startswith("Federal Reserve Bank of New York")] + corp["charts"]
+        g2 = [g for g in old.get("gauges", []) if g["src"] == "NY Fed CMDI"] + g2
     if auc is None and "supply" in old_secs:
         supply["tables"] = old_secs["supply"]["tables"]
     if rate is None and "supply" in old_secs:
