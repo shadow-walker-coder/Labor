@@ -19,7 +19,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # pull requests queue on their own branch, so a refresh on main no longer cancels a waiting PR run
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.head_ref) || 'pages' }}
   cancel-in-progress: false
 
 jobs:
