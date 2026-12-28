@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI and young workers · Macro Moonshot</title>
+<meta name="description" content="AI is not behind mass layoffs. A growing body of research says it is making the first job harder to get. What the studies show, what they don't, and the numbers to watch.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="ai-jobs.css">
+</head>
+<body>
+<div class="topline"><div class="wrap"><span class="live">Feature · December 27, 2026</span><span class="src">Live numbers refresh every weekday</span><a href="../index.html">← Macro Moonshot</a><a href="../releases/index.html" class="plain">Inside the releases</a><a href="../index.html#subscribe" class="sub-link">Get the daily email</a></div></div>
+
+<header class="wrap"><div class="mast">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--ink)"/><circle cx="43" cy="24" r="22" fill="var(--bg)"/><circle cx="50" cy="12" r="4" fill="var(--brand)"/></svg>
+    <h1>AI and <em>young workers</em></h1>
+  </div>
+  <p>AI is not behind a wave of layoffs. But a stack of new studies says it is making the first job harder to get, and economists who doubted that are coming around. Here is what the research shows, what it doesn't, and the numbers we're watching.</p>
+</div></header>
+
+<main class="wrap feature">
+
+  <section class="live-panel" aria-labelledby="now-h">
+    <div class="lp-head"><h2 id="now-h">Where the numbers stand</h2><span id="asof" class="asof"></span></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="card lp-chart">
+      <div class="card-head"><h4>Unemployment rate: ages 20 to 24 vs. everyone</h4></div>
+      <div class="keys" id="keys"></div>
+      <div class="chart" id="chart"></div>
+      <p class="chart-note">Monthly, seasonally adjusted. The dashed line marks ChatGPT's release in November 2022. Source: BLS via FRED · Chart: Macro Moonshot</p>
+    </div>
+    <p class="lp-read" id="read"></p>
+  </section>
+
+  <article class="story">
+    <h2>The short answer</h2>
+    <p>Layoffs remain absent. Unemployment is about 4%, low by historical standards, and the studies that look for AI-driven job cuts mostly don't find them. What they do find is quieter: companies that lean on AI are hiring fewer people at the bottom of the ladder, in jobs like programming, customer service and bookkeeping. The people paying for that are new graduates and young workers looking for a first or second job.</p>
+
+    <h2>Why the debate shifted</h2>
+    <p>For two years, most economists were wary of blaming AI for the tough market facing new graduates. Recent-grad unemployment started climbing in 2023, before the tools were very good, and there were other suspects: high interest rates, tech firms trimming after pandemic over-hiring, and remote work making it harder to train junior staff.</p>
+    <p>A December 21 article in <a href="https://www.nytimes.com/2026/12/21/business/economy/ai-job-market-young-workers.html" target="_blank" rel="noopener">The New York Times</a> by Ben Casselman and Sydney Ember argues that this skepticism is fading. Their case is that no single study settles it, but several independent ones now point the same way, while the other explanations have weakened: the pandemic is well behind us, most people are back in the office, and high rates have not slowed the overall economy. One once-skeptical economist, Luke Pardue of the Aspen Institute, told the Times the question is now <q>how much</q> AI matters rather than whether it does.</p>
+
+    <h2>The evidence, study by study</h2>
+    <div class="studies">
+      <div class="study">
+        <h3>Graduates from AI-exposed majors earn less</h3>
+        <p>Census Bureau economists followed new graduates through administrative records. Since ChatGPT's release, graduates from the majors most exposed to AI, such as computer science, statistics and finance, are about 5 percentage points less likely to land a first job and earn about 13% less in it. Roughly half the pay gap comes from graduates ending up in lower-paying industries like restaurants and retail. The authors say the hit is comparable to graduating into a large recession.</p>
+        <p class="cite"><a href="https://www.census.gov/library/working-papers/2026/adrm/CES-WP-26-56.html" target="_blank" rel="noopener">Orr, Tucker and Warren, U.S. Census Bureau, September 2026</a></p>
+      </div>
+      <div class="study">
+        <h3>The problem is getting hired, not getting fired</h3>
+        <p>The Cleveland Fed compared unemployment across occupations by how exposed they are to AI. For workers aged 23 to 30, unemployment in the most exposed jobs rose about 2 percentage points more than in the least exposed, measured against 2015 to 2019. The gap came from people finding jobs more slowly. People already in exposed jobs were not being pushed out faster. The authors call it an early look and say it likely understates the effect, because brand-new job seekers aren't counted.</p>
+        <p class="cite"><a href="https://www.clevelandfed.org/publications/economic-commentary/2026/ec-202626-job-finding-and-unemployment-in-the-age-of-ai" target="_blank" rel="noopener">Cline and Kaymak, Federal Reserve Bank of Cleveland, November 2026</a></p>
+      </div>
+      <div class="study">
+        <h3>Firms that adopted a coding assistant hired fewer juniors</h3>
+        <p>This is the cleanest test so far, because the timing of adoption was set by software contract renewal dates rather than by a company's own plans. Across more than 5,000 multinationals employing about 45 million people, firms that adopted GitHub Copilot cut technical hiring by 29% a year later, and junior software engineer hiring by about 40%. There was no detectable rise in layoffs and no drop in senior hiring, and roles that mix coding with other work were affected less.</p>
+        <p class="cite"><a href="https://economics.mit.edu/sites/default/files/2026-11/AILaborDemand_06Nov2026.pdf" target="_blank" rel="noopener">Raymond (MIT) and Dillon (Microsoft Research), November 2026 working paper</a></p>
+      </div>
+      <div class="study">
+        <h3>The entry-level gap keeps widening in payroll data</h3>
+        <p>Stanford's Digital Economy Lab tracks ADP payroll records. By June 2026, employment for 22- to 25-year-olds in the most AI-exposed occupations was about 19% below where it would be had it kept pace with peers in less exposed jobs, up from 15% a year earlier. More experienced workers show no comparable gap. In the lab's November update, jobs for young workers in the most exposed fields were down 4.2% from a year earlier. The researchers stress these are patterns, not proof of cause.</p>
+        <p class="cite"><a href="https://digitaleconomy.stanford.edu/news/canariesaug26/" target="_blank" rel="noopener">Brynjolfsson, Chandar and Chen, Stanford, August 2026</a> · <a href="https://digitaleconomy.stanford.edu/app/uploads/2026/11/AIEI_MU_Nov26.pdf" target="_blank" rel="noopener">November 2026 update</a></p>
+      </div>
+      <div class="study">
+        <h3>Employers want experience from day one</h3>
+        <p>The Burning Glass Institute finds employers in the industries furthest along with AI pulling back on entry-level hiring and asking for experience instead. Its president, Matt Sigelman, described graduates being asked to start in the middle rather than at the beginning. Office and administrative support jobs are down about 780,000 since ChatGPT arrived, while management, business and finance jobs are up more than a million.</p>
+        <p class="cite"><a href="https://www.kunc.org/2026-11-23/ai-is-making-it-hard-for-young-people-to-find-work-report-says" target="_blank" rel="noopener">Burning Glass Institute report, as described to NPR, November 2026</a></p>
+      </div>
+    </div>
+
+    <h2>Reasons for caution</h2>
+    <ul class="caution">
+      <li><b>The timing is messy.</b> The Fed started raising rates in March 2022, eight months before ChatGPT, and two studies find hiring in AI-exposed jobs fell after that but before ChatGPT. With extra controls, the Stanford team's declines only become clear in 2024. <a href="https://siepr.stanford.edu/publications/policy-brief/what-really-happening-jobs-separating-ai-hype-reality" target="_blank" rel="noopener">Stanford SIEPR, July 2026</a></li>
+      <li><b>Remote work played a big part, at least early on.</b> New York Fed researchers estimate remote work explains about 64% of the rise in unemployment for young college graduates between 2017–19 and 2022–24. They add that AI may matter more from here. <a href="https://libertystreeteconomics.newyorkfed.org/2026/06/remote-work-leaves-younger-workers-sidelined/" target="_blank" rel="noopener">Emanuel, Harrington and Pallais, Liberty Street Economics, June 2026</a></li>
+      <li><b>Most of the evidence shows patterns, not causes.</b> Payroll samples aren't the whole economy, and "exposure" measures what AI could do in a job, not what employers actually use it for. The Copilot study is the exception, and it covers one tool in technical roles.</li>
+      <li><b>The effects are still modest and concentrated</b> in tech, finance and similar early adopters. Recent-graduate unemployment has eased somewhat in recent months, and economists such as Nathan Goldschlag of the Economic Innovation Group note that if the effect isn't showing up in the national numbers, it isn't a crisis yet.</li>
+    </ul>
+
+    <h2>Why it still matters</h2>
+    <p>A slower start isn't a small thing. Research on past downturns finds that people who graduate into a weak job market earn less for years afterward, and the Census study puts the AI-exposed majors' pay hit in that same range. The tools are also improving fast, and most companies are early in using them. A hiring slowdown at the entry level today could become a training gap later, if fewer people get the junior jobs where skills are built.</p>
+
+    <h2>What we're watching</h2>
+    <p>The live numbers at the top of this page update with each jobs report. A clearer AI signal would be unemployment for young workers and recent graduates rising while the rest of the job market stays solid, alongside falling employment in programming and office support and faster productivity growth. If unemployment starts rising across the board, a slowing economy becomes the simpler explanation. The <a href="../index.html#questions">Big questions</a> card on the home page and the <a href="../releases/index.html">AI exposure section</a> on Inside the releases track the same story.</p>
+
+    <h2>Sources</h2>
+    <ol class="sources">
+      <li>Ben Casselman and Sydney Ember, <a href="https://www.nytimes.com/2026/12/21/business/economy/ai-job-market-young-workers.html" target="_blank" rel="noopener">"Is A.I. Affecting the Job Market? More Evidence Points to Yes."</a> The New York Times, December 21, 2026.</li>
+      <li>Cody Orr, Lee C. Tucker and Lawrence Warren, <a href="https://www.census.gov/library/working-papers/2026/adrm/CES-WP-26-56.html" target="_blank" rel="noopener">"Graduating into Disruption: Labor Market Outcomes for AI-Exposed College Majors,"</a> Census Bureau CES working paper 26-56, September 2026.</li>
+      <li>Alexander Cline and Barış Kaymak, <a href="https://www.clevelandfed.org/publications/economic-commentary/2026/ec-202626-job-finding-and-unemployment-in-the-age-of-ai" target="_blank" rel="noopener">"Job Finding and Unemployment in the Age of AI,"</a> Cleveland Fed Economic Commentary 2026-26, November 9, 2026.</li>
+      <li>Lindsey Raymond and Eleanor Dillon, <a href="https://economics.mit.edu/sites/default/files/2026-11/AILaborDemand_06Nov2026.pdf" target="_blank" rel="noopener">"AI-Assisted Programming and Labor Demand,"</a> working paper, November 2026.</li>
+      <li>Erik Brynjolfsson, Bharat Chandar and Ruyu Chen, <a href="https://digitaleconomy.stanford.edu/news/canariesaug26/" target="_blank" rel="noopener">"No Widespread Displacement, but the AI Employment Gap for Young Workers Has Widened to 19%,"</a> Stanford Digital Economy Lab, August 12, 2026; and the lab's <a href="https://digitaleconomy.stanford.edu/app/uploads/2026/11/AIEI_MU_Nov26.pdf" target="_blank" rel="noopener">November 2026 monthly update</a> with ADP Research.</li>
+      <li><a href="https://www.kunc.org/2026-11-23/ai-is-making-it-hard-for-young-people-to-find-work-report-says" target="_blank" rel="noopener">"AI is making it hard for young people to find work, report says,"</a> NPR interview with Matt Sigelman of the Burning Glass Institute, November 23, 2026.</li>
+      <li>Neale Mahoney, Erika McEntarfer and Karsen Wahal, <a href="https://siepr.stanford.edu/publications/policy-brief/what-really-happening-jobs-separating-ai-hype-reality" target="_blank" rel="noopener">"What is really happening to jobs? Separating AI hype from reality,"</a> Stanford SIEPR policy brief, July 2026.</li>
+      <li>Natalia Emanuel, Emma Harrington and Amanda Pallais, <a href="https://libertystreeteconomics.newyorkfed.org/2026/06/remote-work-leaves-younger-workers-sidelined/" target="_blank" rel="noopener">"Remote Work Leaves Younger Workers Sidelined,"</a> Liberty Street Economics, New York Fed, June 1, 2026.</li>
+    </ol>
+  </article>
+</main>
+
+<footer class="wrap">
+  <p class="note">Written by Macro Moonshot from the studies listed above; every figure is from the original study unless noted. Live numbers come from the Bureau of Labor Statistics through <a href="https://fred.stlouisfed.org" target="_blank" rel="noopener">FRED</a> and refresh every weekday. Hover over or tap the chart to read exact values.</p>
+</footer>
+<script src="../data/series.js"></script>
+<script src="ai-jobs.js"></script>
+</body>
+</html>

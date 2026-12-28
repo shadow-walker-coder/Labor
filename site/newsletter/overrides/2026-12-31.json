@@ -1,0 +1,25 @@
+{
+  "feature": {
+    "kicker": "The bigger story",
+    "title": "AI isn't firing people. It may be keeping them from getting hired.",
+    "paragraphs": [
+      "Economists spent two years doubting that AI was behind the tough market for new graduates. As The New York Times reported on December 21, a run of new studies is changing minds. None is conclusive alone, but they point the same way: layoffs remain absent, and the squeeze is at the hiring stage, for young people in AI-exposed jobs."
+    ],
+    "bullets": [
+      "Firms that adopted an AI coding assistant cut technical hiring by 29% a year later, and junior software engineer hiring by about 40%, with no rise in layoffs (MIT and Microsoft Research).",
+      "For workers 23 to 30, unemployment in the most AI-exposed jobs rose about 2 points more than in the least exposed, because people are finding jobs more slowly (Cleveland Fed).",
+      "Graduates from the most AI-exposed majors earn about 13% less in their first jobs since ChatGPT, a hit the Census Bureau compares to graduating into a large recession.",
+      "The caution: rate hikes and remote work hit junior hiring before ChatGPT, and most of this research shows patterns, not proof of cause."
+    ],
+    "link": "https://macromoonshot.com/ai-jobs/",
+    "link_text": "Read the full feature, with live numbers",
+    "sources": [
+      {"title": "New York Times", "url": "https://www.nytimes.com/2026/12/21/business/economy/ai-job-market-young-workers.html"},
+      {"title": "Raymond & Dillon", "url": "https://economics.mit.edu/sites/default/files/2026-11/AILaborDemand_06Nov2026.pdf"},
+      {"title": "Cleveland Fed", "url": "https://www.clevelandfed.org/publications/economic-commentary/2026/ec-202626-job-finding-and-unemployment-in-the-age-of-ai"},
+      {"title": "Census Bureau", "url": "https://www.census.gov/library/working-papers/2026/adrm/CES-WP-26-56.html"},
+      {"title": "Stanford SIEPR", "url": "https://siepr.stanford.edu/publications/policy-brief/what-really-happening-jobs-separating-ai-hype-reality"},
+      {"title": "New York Fed", "url": "https://libertystreeteconomics.newyorkfed.org/2026/06/remote-work-leaves-younger-workers-sidelined/"}
+    ]
+  }
+}
