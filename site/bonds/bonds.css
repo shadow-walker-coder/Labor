@@ -47,3 +47,4 @@
 .links a:hover { color: var(--accent); }
 .links a span { display: block; font: 12px var(--mono); color: var(--muted); font-weight: 400; }
 .gauge .tag.info { color: var(--accent); background: var(--accent-soft); }
+.verdict > .tag { justify-self: start; }
