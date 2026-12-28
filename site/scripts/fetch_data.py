@@ -25,7 +25,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from series_config import (CALENDAR_RELEASES, EXTRAS, MODEL_INPUTS, MODEL_SPREAD, MODEL_START, MODEL_TARGET,  # noqa: E402
+from series_config import (CALENDAR_RELEASES, CALENDAR_EXTRA, EXTRAS, MODEL_INPUTS, MODEL_SPREAD, MODEL_START, MODEL_TARGET,  # noqa: E402
                            RECESSION_SERIES, SECTION_INTROS, SECTIONS, SERIES, START)
 import agencies  # noqa: E402
 import nowcast  # noqa: E402
@@ -160,6 +160,19 @@ def calendar_payload(days=21):
         if label and (r["date"], label) not in seen:
             seen.add((r["date"], label))
             out.append([r["date"], label])
+    # Fill gaps from the agencies' schedules, and weekly claims (Thursdays) when FRED has none that week.
+    end = (today + dt.timedelta(days=days)).isoformat()
+    extra = list(CALENDAR_EXTRA)
+    d = today + dt.timedelta(days=(3 - today.weekday()) % 7)
+    while d.isoformat() <= end:
+        week = {(d + dt.timedelta(days=k)).isoformat() for k in range(-3, 4)}
+        if not any(lab == "Jobless claims" and day in week for day, lab in out):
+            extra.append((d.isoformat(), "Jobless claims"))
+        d += dt.timedelta(days=7)
+    for day, label in extra:
+        if today.isoformat() <= day <= end and not any(lab == label and abs((dt.date.fromisoformat(x) - dt.date.fromisoformat(day)).days) <= 3 for x, lab in out):
+            out.append([day, label])
+    out.sort()
     print(f"  release calendar: {len(out)} dates from {len(rows)} FRED rows through {rows[-1]['date'] if rows else 'none'}", flush=True)
     return out
 

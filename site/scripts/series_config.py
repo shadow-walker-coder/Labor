@@ -222,6 +222,19 @@ CALENDAR_RELEASES = {
     "senior loan officer opinion survey on bank lending practices": "Bank lending survey",
 }
 
+# FRED loads next year's release dates late (on Dec 28, 2026 it had almost none for January), so the
+# calendar also takes these dates from the agencies' own published schedules. Update once a year:
+# bls.gov/schedule/<year>/, bea.gov/news/schedule/next-year, census.gov/economic-indicators/calendar-listview.html
+CALENDAR_EXTRA = [
+    ("2027-01-05", "Job openings (JOLTS)"), ("2027-01-08", "Jobs report"),
+    ("2027-01-13", "Consumer prices (CPI)"), ("2027-01-14", "Producer prices (PPI)"),
+    ("2027-01-15", "Retail sales"), ("2027-01-20", "Housing starts"),
+    ("2027-01-28", "GDP"), ("2027-01-28", "PCE inflation, income and spending"),
+    ("2027-02-02", "Job openings (JOLTS)"), ("2027-02-05", "Jobs report"),
+    ("2027-02-11", "Consumer prices (CPI)"), ("2027-02-12", "Producer prices (PPI)"),
+    ("2027-02-25", "GDP"), ("2027-02-25", "PCE inflation, income and spending"),
+]
+
 MODEL_TARGET = "A191RL1Q225SBEA"
 MODEL_INPUTS = [("PAYEMS", "Payroll jobs"), ("INDPRO", "Industrial production"),
                 ("PCEC96", "Real consumer spending")]
