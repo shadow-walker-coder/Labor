@@ -435,7 +435,7 @@ table.seg { width: 100%; min-width: 720px; border-collapse: collapse; background
   function mast() {
     const newest = [...D.reports].sort((a, b) => b.report_date.localeCompare(a.report_date))[0];
     const next = Object.entries(D.calendar || {}).filter(([, c]) => c.date >= today).sort((a, b) => a[1].date.localeCompare(b[1].date))[0];
-    return `<div class="topline"><div class="wrap"><a href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f6f3ec"/><circle cx="43" cy="24" r="22" fill="#16161a"/><circle cx="50" cy="12" r="5" fill="var(--accent)"/></svg>← Macro Moonshot</a></div></div><header class="wrap mast">
+    return `<div class="topline"><div class="wrap"><a href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f6f3ec"/><circle cx="43" cy="24" r="22" fill="#16161a"/><circle cx="50" cy="12" r="5" fill="var(--accent)"/></svg>← Macro Moonshot</a><a href="../profits/index.html" style="margin-left:auto">Corporate profits →</a></div></div><header class="wrap mast">
       <div><a class="home" href="../index.html">← Macro Moonshot</a><h1>Consumer <span>Earnings</span> Monitor</h1>
       <p>Each quarterly report from the biggest U.S. retailers, restaurants, airlines, hotels, cruise lines and car-rental companies, read for what it says about the consumer and the economy: who is spending, on what, and how it is changing.</p></div>
       <div class="stamp">
