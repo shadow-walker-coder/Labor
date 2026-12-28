@@ -4,11 +4,16 @@ name: Send Daily Insights
 # Buttondown, which sends it to subscribers at 7:00 AM Eastern.
 on:
   schedule:
-    # GitHub often starts scheduled runs hours late (this repo has seen 5-10 hours), so the
-    # issue goes to Buttondown the evening before, scheduled for 7:00 AM ET. The second run
-    # is a backup; the daily-YYYY-MM-DD slug stops it from making a second issue.
-    - cron: "0 3 * * *"    # 10 PM EST / 11 PM EDT, for the next morning
-    - cron: "0 8 * * *"    # 3 AM EST / 4 AM EDT, backup for the same morning
+    # GitHub often starts scheduled runs hours late here (5-15 hours has been seen), so the
+    # issue goes to Buttondown the evening before, scheduled for 7:00 AM ET, and several
+    # runs try in turn. The daily-YYYY-MM-DD slug stops a later run from making a second
+    # issue, and a run that starts between 7 AM and 7 PM ET does nothing (build_newsletter --next).
+    - cron: "30 0 * * *"   # 7:30 PM EST / 8:30 PM EDT
+    - cron: "0 2 * * *"
+    - cron: "0 4 * * *"
+    - cron: "0 6 * * *"
+    - cron: "0 8 * * *"
+    - cron: "0 10 * * *"   # 5 AM EST / 6 AM EDT, last try
   workflow_dispatch:
     inputs:
       mode:

@@ -54,6 +54,7 @@ from zoneinfo import ZoneInfo
 
 ET = ZoneInfo("America/New_York")
 SEND_AT = dt.time(7, 0)   # Eastern time, winter and summer alike
+OPEN_AT = dt.time(19, 0)  # --next runs before this (and after SEND_AT) do nothing
 SITE = Path(__file__).resolve().parent.parent
 OUT = SITE / "newsletter" / "latest.html"
 OVERRIDES = SITE / "newsletter" / "overrides"
@@ -695,6 +696,11 @@ def main():
         # GitHub's scheduled runs can start hours late, so the issue is handed to Buttondown
         # the evening before and Buttondown's own scheduler sends it at 7:00 AM ET.
         day = now.date() if now.time() < SEND_AT else now.date() + dt.timedelta(days=1)
+        if SEND_AT <= now.time() < OPEN_AT and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+            # between 7 AM and 7 PM ET: too late for today, too early for tomorrow (the
+            # evening check-in's changes aren't in yet). A late scheduled run does nothing.
+            print(f"Outside the {OPEN_AT:%H:%M}-{SEND_AT:%H:%M} ET window for the next issue; nothing to do")
+            return
     else:
         day = now.date()
     ov_path = OVERRIDES / f"{day.isoformat()}.json"
