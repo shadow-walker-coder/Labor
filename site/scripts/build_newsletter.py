@@ -235,6 +235,33 @@ def snapshot(D):
     return {"rows": rows}
 
 
+def household_credit(D):
+    """One sentence on household credit stress from the Federal Reserve Board's delinquency rates
+    (credit cards, other consumer loans, mortgages), judged against a year earlier. Same rule as the site."""
+    rows = []
+    for label in ("Credit cards", "Other consumer", "Mortgages"):
+        d, v = D.last(f"Loan delinquency rates|{label}")
+        a = D.last(f"Loan delinquency rates|{label}", 4)[1]
+        if v is not None and a is not None:
+            rows.append((label, d, v, v - a))
+    if not rows:
+        return None
+    card = rows[0] if rows[0][0] == "Credit cards" else None
+    worst = max(r[3] for r in rows)
+    if (card and card[2] >= 3.5) or worst >= 0.3:
+        verdict = "Household credit stress is building"
+    elif worst >= 0.15:
+        verdict = "Household late payments are edging up"
+    elif worst <= -0.1:
+        verdict = "Household credit stress is easing"
+    else:
+        verdict = "Household credit stress remains stable"
+    names = {"Credit cards": "card balances", "Other consumer": "other consumer loans", "Mortgages": "mortgages"}
+    items = [f"{v:.2f}% of {names[l]}" for l, _, v, _ in rows]
+    detail = items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+    return f"{verdict}: {detail} were 30+ days past due in {quarter(rows[0][1])} (Federal Reserve Board)."
+
+
 def theme_consumer(D, day):
     sp_d, sp = D.last("PCEC96")
     inc_d, inc = D.last("DSPIC96")
@@ -272,9 +299,9 @@ def theme_consumer(D, day):
     if std is not None:
         bullets.append(f"{b('Credit.')} A net {std:.0f}% of banks tightened credit card standards in the latest Fed survey"
                        + (", so borrowing is getting a little harder." if std > 0 else ", so cards are getting easier to get."))
-    if cc is not None and cc_prev is not None:
-        bullets.append(f"{b('Late payments.')} {cc:.2f}% of card balances were delinquent, "
-                       + ("edging up." if cc > cc_prev else "holding steady or easing."))
+    hc = household_credit(D)
+    if hc:
+        bullets.append(f"{b('Late payments.')} {hc}")
     out = dict(title="Consumer Check-Up", intro=" ".join(parts), rows=rows, bullets=bullets,
                headline=(f"spending up {sp:.1f}%, saving rate {sv:.1f}%" if sp is not None and sv is not None else "how households are doing"))
     if sv is not None:

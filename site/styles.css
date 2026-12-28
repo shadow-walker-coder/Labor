@@ -168,11 +168,14 @@ main > .sec:first-child { padding-top: 36px; }
   .punches .punch:first-child p { font-size: 16px; color: color-mix(in srgb, var(--lead-ink) 78%, transparent); }
   .punches .punch:first-child .topic { color: color-mix(in srgb, var(--lead-ink) 70%, transparent); }
   .punches .punch:first-child .punch-top { order: -1; margin-bottom: auto; }
+  /* A sixth take would sit alone under the lead; let it run the full width instead. */
+  .punches .punch:nth-child(6):last-child { grid-column: 1 / -1; }
 }
 .punch-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .topic { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .punch h3 { margin: 10px 0 6px; font: 600 21px/1.2 var(--display); letter-spacing: -0.015em; }
 .punch p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.punch p a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .tag { font: 600 11px var(--mono); padding: 3px 9px 3px 8px; border-radius: 999px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .tag.good { color: var(--good); background: var(--good-bg); }
