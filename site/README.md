@@ -21,7 +21,7 @@ as hand-written SVG.
 | `scripts/series_config.py` | **The list of indicators.** Add or remove series here |
 | `scripts/fetch_data.py` | Pulls every configured series from the FRED API |
 | `bonds/` | "Bond market": Treasury yields and the curve, corporate credit (Fed GZ spread, excess bond premium, Treasury HQM curve), auctions and supply, hand-kept market notes and a ratings primer, built by `scripts/fetch_bonds.py` |
-| `releases/` | "Inside the releases": CPI, PCE and GDP, jobs, JOLTS and AI exposure in detail, built by `scripts/fetch_releases.py` straight from the BLS and BEA |
+| `releases/` | "Inside the releases": CPI, PCE, income and spending, retail sales, jobs, JOLTS, GDP and AI exposure in detail, built by `scripts/fetch_releases.py` straight from the BLS and BEA |
 | `scripts/agencies.py` | Gets the newest months of CPI, jobs, PCE and retail sales straight from BLS, BEA and Census |
 | `../.github/workflows/site.yml` | Refreshes the data every weekday and deploys to GitHub Pages |
 
@@ -40,7 +40,7 @@ On GitHub, `.github/workflows/site.yml` refreshes the data every weekday, on pus
 `main` that touch `site/`, on pull requests, and on demand from the Actions tab. It
 commits the new data and, outside pull requests, deploys `site/` to GitHub Pages.
 If most downloads fail, it keeps the existing data instead of overwriting it.
-It runs at 10:00 UTC (before the 7 AM ET email) and 14:00 UTC (after the 8:30 AM ET releases).
+It runs weekdays at 10:00 UTC (before the 7 AM ET email), 14:00 UTC (after the 8:30 AM ET releases) and 16:00 UTC (after the 10:00 AM ET releases).
 
 ### Straight from the agencies
 
@@ -64,8 +64,9 @@ Set the repository variable or environment `AGENCY_SOURCES=off` to use FRED alon
 ### Inside the releases
 
 `scripts/fetch_releases.py` writes `releases/data/releases.js`: every chart, table and sentence
-on that page, recomputed from about 110 BLS series and three BEA tables. It runs once a weekday
-(the 14:00 UTC refresh). A section whose agency can't be reached keeps its previous data.
+on that page, recomputed from about 120 BLS series, five BEA tables and the Census Bureau's advance
+retail sales. It runs on every refresh, so each write-up switches to a new month on the first run
+after the release. A month an agency skipped (October 2025) is left blank and named in the text. A section whose agency can't be reached keeps its previous data.
 Each February, add the new BLS relative-importance row to `RELATIVE_IMPORTANCE` in that script
 (it weights the CPI contributions chart).
 
