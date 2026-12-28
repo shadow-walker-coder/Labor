@@ -1,11 +1,14 @@
 name: Send Daily Insights
 
-# Every day, write the issue from fresh FRED data and news and give it to Buttondown,
-# which sends it to subscribers at 7:00 AM Eastern. The run starts at 10:00 UTC
-# (5 AM EST / 6 AM EDT) so a late GitHub start still lands before 7.
+# Every day, write the next morning's issue from fresh FRED data and news and give it to
+# Buttondown, which sends it to subscribers at 7:00 AM Eastern.
 on:
   schedule:
-    - cron: "0 10 * * *"
+    # GitHub often starts scheduled runs hours late (this repo has seen 5-10 hours), so the
+    # issue goes to Buttondown the evening before, scheduled for 7:00 AM ET. The second run
+    # is a backup; the daily-YYYY-MM-DD slug stops it from making a second issue.
+    - cron: "0 3 * * *"    # 10 PM EST / 11 PM EDT, for the next morning
+    - cron: "0 8 * * *"    # 3 AM EST / 4 AM EDT, backup for the same morning
   workflow_dispatch:
     inputs:
       mode:
@@ -18,7 +21,7 @@ on:
         required: false
         default: ""
       date:
-        description: "Issue date, YYYY-MM-DD (blank = today). Use tomorrow's date to preview tomorrow's issue."
+        description: "Issue date, YYYY-MM-DD (blank = the next 7 AM issue). With send and today's date after 7 AM, it goes out right away."
         required: false
         default: ""
 
@@ -56,4 +59,4 @@ jobs:
           NEWSLETTER_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || vars.NEWSLETTER_MODE || 'send' }}
           TEST_TO: ${{ inputs.test_to }}
           ISSUE_DATE: ${{ inputs.date }}
-        run: python site/scripts/build_newsletter.py ${ISSUE_DATE:+--date "$ISSUE_DATE"}
+        run: python site/scripts/build_newsletter.py ${ISSUE_DATE:+--date "$ISSUE_DATE"} --next
