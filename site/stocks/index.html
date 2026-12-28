@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>S&amp;P 500 earnings · Macro Moonshot</title>
+<meta name="description" content="S&amp;P 500 earnings growth this year and next, every sector ranked, and what the big consumer companies are reporting.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<style>
+/* Page layout: index headline numbers, then sectors (chart + leaderboard), then consumer buckets.
+   Two series throughout: this year (muted ink) and next year (brand orange). */
+.mk-hero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); background: var(--surface); }
+.mk-hero > div { padding: 20px 22px; border-right: 1px solid var(--line); }
+.mk-hero > div:last-child { border-right: 0; }
+@media (max-width: 860px) { .mk-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mk-hero > div:nth-child(2) { border-right: 0; } .mk-hero > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+.mk-k { font: 600 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mk-v { font: 600 clamp(34px, 4.4vw, 48px)/1 var(--display); letter-spacing: -0.03em; margin: 10px 0 8px; font-variant-numeric: tabular-nums; }
+.mk-v.next { color: var(--brand); }
+.mk-s { color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+.mk-s b { font-weight: 600; }
+.mk-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; margin-top: 28px; }
+@media (max-width: 860px) { .mk-row { grid-template-columns: minmax(0, 1fr); } }
+.panel-x { background: var(--surface); border: 1px solid var(--line); padding: 20px 22px; }
+.panel-x h3 { font: 600 19px/1.2 var(--display); margin: 0 0 4px; letter-spacing: -0.01em; }
+.panel-x .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.mk-notes { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+.mk-notes li + li { margin-top: 8px; }
+.qbars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; height: 210px; margin-top: 8px; }
+.qbars .q { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 6px; }
+.qbars .bar-v { width: 60%; background: var(--brand); border-radius: 2px 2px 0 0; min-height: 2px; }
+.qbars .lbl { font: 500 12px/1 var(--mono); }
+.qbars .ql { font: 500 11px/1 var(--mono); color: var(--muted); }
+.legend-x { display: flex; gap: 18px; font: 500 12px/1 var(--mono); color: var(--muted); flex-wrap: wrap; }
+.legend-x i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
+.c26 { background: var(--ink-2); opacity: 0.55; }
+.c27 { background: var(--brand); }
+
+/* sector callouts */
+.picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+@media (max-width: 1000px) { .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pick { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--ink); padding: 14px 16px; }
+.pick b { display: block; font: 600 21px/1.15 var(--display); margin: 8px 0 4px; }
+.pick span { font-size: 13px; color: var(--ink-2); }
+.verdict { background: var(--lead); color: var(--lead-ink); padding: 18px 22px; margin-bottom: 22px; font: 500 19px/1.4 var(--display); }
+.verdict b { color: var(--brand); font-weight: 600; }
+
+/* sector chart */
+.sort-btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
+.sort-btns button { font: 500 12.5px/1 var(--body); padding: 7px 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; cursor: pointer; }
+.sort-btns button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.schart { display: grid; grid-template-columns: 150px minmax(0, 1fr); row-gap: 10px; column-gap: 14px; align-items: center; }
+@media (max-width: 600px) { .schart { grid-template-columns: 104px minmax(0, 1fr); } }
+.schart .nm { font-size: 13.5px; font-weight: 500; text-align: right; line-height: 1.2; }
+.schart .nm small { display: block; color: var(--muted); font: 500 11px/1.3 var(--mono); }
+.schart .nm.idx { font-weight: 700; }
+.track-x { position: relative; height: 30px; }
+.track-x .zero { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--ink); opacity: 0.35; }
+.track-x .b { position: absolute; height: 12px; border-radius: 1px; }
+.track-x .b.y26 { top: 2px; background: var(--ink-2); opacity: 0.45; }
+.track-x .b.y27 { top: 16px; background: var(--brand); }
+.track-x .t { position: absolute; font: 500 11px/12px var(--mono); white-space: nowrap; }
+.track-x .t.y26 { top: 2px; color: var(--muted); }
+.track-x .t.y27 { top: 16px; color: var(--ink); font-weight: 600; }
+.row-idx .track-x { background: var(--accent-soft); }
+
+/* leaderboard */
+.lb { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 860px; }
+.lb th, .lb td { padding: 10px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.lb th:first-child, .lb td:first-child { text-align: left; white-space: normal; min-width: 210px; }
+.lb thead th { font: 600 11px/1.25 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); vertical-align: bottom; }
+.lb td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.lb tr.idx td { font-weight: 600; background: var(--accent-soft); }
+.lb .rk { display: inline-block; width: 22px; font: 600 12px/1 var(--mono); color: var(--brand); }
+.lb .up { color: var(--good); } .lb .dn { color: var(--concern); }
+.lb .first { background: var(--good-bg); font-weight: 600; }
+.lb .snote { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; max-width: 46ch; }
+.scroll-x { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); }
+
+/* consumer buckets */
+.buckets { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.bk { display: block; background: var(--surface); border: 1px solid var(--line); padding: 16px 18px; text-decoration: none; color: inherit; transition: border-color .15s; }
+.bk:hover { border-color: var(--ink); }
+.bk .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.bk h3 { font: 600 18px/1.2 var(--display); margin: 0; }
+.bk .v { font: 600 24px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.bk .v.up { color: var(--good); } .bk .v.dn { color: var(--concern); }
+.bk .who { color: var(--muted); font-size: 12.5px; margin: 6px 0 10px; }
+.bk .tag { display: inline-block; font: 600 11px/1 var(--mono); padding: 4px 7px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+.tag.strong { color: var(--good); background: var(--good-bg); } .tag.steady { color: var(--accent); background: var(--accent-soft); }
+.tag.choosy { color: var(--watch); background: var(--watch-bg); } .tag.strained { color: var(--concern); background: var(--concern-bg); }
+.bk .ml { font-size: 12px; color: var(--muted); margin-left: 8px; }
+.more { display: inline-block; margin-top: 16px; font-weight: 600; color: var(--accent); }
+.src-line { color: var(--muted); font-size: 13px; margin-top: 14px; }
+.src-line a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="topline"><div class="wrap"><span class="live" id="updated"></span><a href="../index.html">← Macro Moonshot</a><a href="../earnings/index.html" class="plain">Consumer earnings →</a><a href="../index.html#subscribe" class="sub-link">Get the daily email</a></div></div>
+<header class="wrap" id="top"><div class="mast">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--ink)"/><circle cx="43" cy="24" r="22" fill="var(--bg)"/><circle cx="50" cy="12" r="4" fill="var(--brand)"/></svg>
+    <h1>S&amp;P 500 <em>Earnings</em></h1>
+  </div>
+  <p>How fast corporate America's profits are growing this year, what analysts expect for next year, which of the 11 sectors is out in front, and what the biggest consumer companies are telling us.</p>
+</div></header>
+
+<main class="wrap" id="main"></main>
+
+<footer class="wrap">
+  <p class="note" id="foot"></p>
+</footer>
+<script src="../data/sp500_earnings.js"></script>
+<script src="../earnings/data/earnings.js"></script>
+<script>
+(() => {
+  const E = window.SP500_EARNINGS, R = window.RETAIL_DATA;
+  const main = document.getElementById("main");
+  if (!E) { main.innerHTML = "<p>No data yet.</p>"; return; }
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const isNum = (v) => typeof v === "number" && isFinite(v);
+  const pct = (v, d = 1) => (isNum(v) ? (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d) + "%" : "—");
+  const pts = (v) => (isNum(v) ? (v > 0 ? "▲ " : v < 0 ? "▼ " : "") + Math.abs(v).toFixed(1) : "—");
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const fmtDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${MONTHS[m - 1]} ${d}, ${y}`; };
+  const median = (xs) => { const a = xs.filter(isNum).sort((p, q) => p - q); if (!a.length) return null; const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+  const I = E.index;
+  const Y1 = "2026", Y2 = "2027";
+  document.getElementById("updated").textContent = `Estimates as of ${fmtDate(E.as_of)}`;
+
+  // derived sector measures
+  const S = E.sectors.map((s) => ({
+    ...s,
+    two: ((1 + s.eps26 / 100) * (1 + s.eps27 / 100) - 1) * 100,   // two years combined
+    disc: (s.fwd_pe / s.fwd_pe_10y - 1) * 100,                      // vs own 10-yr P/E (negative = cheaper)
+    rev27d: s.eps27 - s.eps27_sep30,                                // revision to next year since Sep 30
+  }));
+  const top = (f, dir = -1) => [...S].sort((a, b) => dir * (f(a) - f(b)))[0];
+  const MEASURES = [
+    { key: "eps27", label: `Fastest growth in ${Y2}`, pick: top((s) => s.eps27), say: (s) => `${pct(s.eps27)} expected earnings growth` },
+    { key: "eps26", label: `Fastest growth in ${Y1}`, pick: top((s) => s.eps26), say: (s) => `${pct(s.eps26)} expected earnings growth` },
+    { key: "two", label: "Best two years combined", pick: top((s) => s.two), say: (s) => `${pct(s.two, 0)} over ${Y1} and ${Y2}` },
+    { key: "disc", label: "Cheapest vs its own history", pick: top((s) => s.disc, 1), say: (s) => `P/E ${s.fwd_pe.toFixed(1)} vs ${s.fwd_pe_10y.toFixed(1)} 10-year average` },
+    { key: "rev", label: `Biggest upgrade to ${Y2}`, pick: top((s) => s.rev27d), say: (s) => `${pts(s.rev27d)} pts since Sep 30` },
+  ];
+
+  // a rule-based one-liner that follows the data: who wins the most measures
+  function verdict() {
+    const wins = {};
+    MEASURES.forEach((m) => { (wins[m.pick.key] = wins[m.pick.key] || []).push(m); });
+    const [lk, lm] = Object.entries(wins).sort((a, b) => b[1].length - a[1].length)[0];
+    const lead = S.find((s) => s.key === lk);
+    const laggard = top((s) => s.eps27, 1);
+    const lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+    const list = lm.map((m) => lower(m.label));
+    const joined = list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list.at(-1) : list[0];
+    const tail = laggard.eps27 < 0
+      ? ` At the other end, ${esc(laggard.name)} earnings are expected to fall ${pct(Math.abs(laggard.eps27)).slice(1)} in ${Y2}.`
+      : ` The slowest is ${esc(laggard.name)} at ${pct(laggard.eps27)}.`;
+    return `<b>${esc(lead.name)}</b> comes out on top on ${lm.length} of ${MEASURES.length} measures: ${joined}.${tail}`;
+  }
+
+  function hero() {
+    const up26 = I.eps_growth[Y1] - I.eps_growth_sep30[Y1];
+    const peGap = I.fwd_pe - I.fwd_pe_10y;
+    return `<section class="sec" id="index" aria-labelledby="h-index">
+      <div class="sec-head"><h2 id="h-index">The S&amp;P 500</h2>
+      <p>Earnings per share growth for the whole index, from the bottom-up estimates of Wall Street analysts. ${Y1} is nearly done, so it is mostly reported results; ${Y2} is forecast.</p></div>
+      <div class="mk-hero">
+        <div><div class="mk-k">Earnings growth ${Y1}</div><div class="mk-v">${pct(I.eps_growth[Y1])}</div>
+          <div class="mk-s">The 10-year average is ${pct(I.avg_eps_growth_10y)}. ${Math.abs(up26) >= 0.2 ? `Estimates ${up26 > 0 ? "rose" : "fell"} ${Math.abs(up26).toFixed(1)} pts since Sep 30.` : "Little changed since Sep 30."}</div></div>
+        <div><div class="mk-k">Expected growth ${Y2}</div><div class="mk-v next">${pct(I.eps_growth[Y2])}</div>
+          <div class="mk-s">Magnificent 7 <b>${pct(I.mag7_eps_growth[Y2])}</b>, the other 493 <b>${pct(I.other493_eps_growth[Y2])}</b>.</div></div>
+        <div><div class="mk-k">Revenue growth</div><div class="mk-v">${pct(I.rev_growth[Y1])}</div>
+          <div class="mk-s">${Y2}: <b>${pct(I.rev_growth[Y2])}</b>. Profit margin ${I.net_margin[Y1].toFixed(1)}% → <b>${I.net_margin[Y2].toFixed(1)}%</b>.</div></div>
+        <div><div class="mk-k">Forward P/E</div><div class="mk-v">${I.fwd_pe.toFixed(1)}</div>
+          <div class="mk-s">${peGap < 0 ? "Below" : "Above"} the 10-year average of ${I.fwd_pe_10y.toFixed(1)}. Since Sep 30 the index is ${pct(I.price_since_sep30)} while expected earnings are ${pct(I.fwd_eps_since_sep30)}.</div></div>
+      </div>
+      <div class="mk-row">
+        <div class="panel-x"><h3>${Y2}, quarter by quarter</h3><p class="sub">Expected earnings growth vs the same quarter a year earlier</p>
+          ${qbars()}</div>
+        <div class="panel-x"><h3>Worth knowing</h3><p class="sub">From the latest estimates</p>
+          <ul class="mk-notes">${I.notes.map((n) => `<li>${esc(n)}</li>`).join("")}
+          <li>Analysts' bottom-up price target for the index is ${Math.round(I.target).toLocaleString("en-US")}, ${pct(I.target_upside)} above the ${Math.round(I.close).toLocaleString("en-US")} close. Historically these targets have run high, so read it as a mood gauge, not a forecast.</li></ul></div>
+      </div>
+    </section>`;
+  }
+  function qbars() {
+    const qs = I.quarters_2027, mx = Math.max(...qs.map((q) => q.eps), 1);
+    return `<div class="qbars" role="img" aria-label="${qs.map((q) => `${q.q} ${pct(q.eps)}`).join(", ")}">${qs.map((q) =>
+      `<div class="q"><span class="lbl">${pct(q.eps)}</span><div class="bar-v" style="height:${Math.max(0, q.eps) / mx * 160}px"></div><span class="ql">${q.q.slice(0, 2)}</span></div>`).join("")}</div>`;
+  }
+
+  // sector bar chart: this year and next for each sector, plus the index row
+  const SORTS = {
+    eps27: { label: `${Y2} growth`, f: (s) => s.eps27 },
+    eps26: { label: `${Y1} growth`, f: (s) => s.eps26 },
+    two: { label: "Two years combined", f: (s) => s.two },
+  };
+  let sortKey = "eps27";
+  function chart() {
+    const idx = { key: "idx", name: "S&P 500", short: "S&P 500", eps26: I.eps_growth[Y1], eps27: I.eps_growth[Y2], two: ((1 + I.eps_growth[Y1] / 100) * (1 + I.eps_growth[Y2] / 100) - 1) * 100 };
+    const rows = [...S, idx].sort((a, b) => SORTS[sortKey].f(b) - SORTS[sortKey].f(a));
+    // scale: cap the long Energy bar so the rest stay readable; its label still shows the true value
+    const all = rows.flatMap((r) => [r.eps26, r.eps27]);
+    const lo = Math.min(0, ...all), hi = Math.min(Math.max(...all), 65);
+    const span = hi - lo, x = (v) => ((Math.min(v, hi) - lo) / span) * (lo < 0 ? (innerWidth < 600 ? 64 : 74) : 82) + (lo < 0 ? (innerWidth < 600 ? 22 : 12) : 2);  // percent of track, room for labels
+    const bar = (v, y) => {
+      const a = x(Math.min(0, v)), b = x(Math.max(0, v));
+      const capped = v > hi ? " ▸" : "";
+      const tx = v >= 0 ? `left:calc(${b}% + 5px)` : `right:calc(${100 - a}% + 5px)`;
+      return `<span class="b ${y}" style="left:${a}%;width:${Math.max(b - a, 0.4)}%"></span><span class="t ${y}" style="${tx}">${pct(v)}${capped}</span>`;
+    };
+    let rk = 0;
+    return rows.map((r) => `<div class="nm${r.key === "idx" ? " idx" : ""}">${esc(r.short)}${r.key === "idx" ? "" : `<small>#${++rk}</small>`}</div>
+      <div class="track-x${r.key === "idx" ? " row-idx" : ""}"><span class="zero" style="left:${x(0)}%"></span>${bar(r.eps26, "y26")}${bar(r.eps27, "y27")}</div>`).join("");
+  }
+
+  function leaderboard() {
+    const order = [...S].sort((a, b) => b.eps27 - a.eps27);
+    const best = (f, dir = -1) => [...S].sort((a, b) => dir * (f(a) - f(b)))[0].key;
+    const b27 = best((s) => s.eps27), b26 = best((s) => s.eps26), b2 = best((s) => s.two), bd = best((s) => s.disc, 1), bu = best((s) => s.upside), bb = best((s) => s.buy);
+    const td = (s, v, k, txt, cls = "") => `<td class="num ${cls} ${s.key === k ? "first" : ""}">${txt}</td>`;
+    const rows = order.map((s, i) => `<tr>
+      <td><span class="rk">${i + 1}</span>${esc(s.name)}${E.sector_notes?.[s.key] ? `<span class="snote">${esc(E.sector_notes[s.key])}</span>` : ""}</td>
+      ${td(s, s.eps26, b26, pct(s.eps26))}
+      ${td(s, s.eps27, b27, pct(s.eps27), s.eps27 < 0 ? "dn" : "")}
+      <td class="num ${s.rev27d > 0.25 ? "up" : s.rev27d < -0.25 ? "dn" : ""}">${pts(s.rev27d)}</td>
+      ${td(s, s.two, b2, pct(s.two, 0))}
+      <td class="num">${pct(s.rev26)} / ${pct(s.rev27)}</td>
+      ${td(s, s.disc, bd, `${s.fwd_pe.toFixed(1)} <span style="color:var(--muted)">(${s.fwd_pe_10y.toFixed(1)})</span>`)}
+      ${td(s, s.upside, bu, pct(s.upside))}
+      ${td(s, s.buy, bb, s.buy + "%")}
+    </tr>`).join("");
+    const idx = `<tr class="idx"><td><span class="rk"></span>S&amp;P 500</td><td class="num">${pct(I.eps_growth[Y1])}</td><td class="num">${pct(I.eps_growth[Y2])}</td>
+      <td class="num">${pts(I.eps_growth[Y2] - I.eps_growth_sep30[Y2])}</td><td class="num">${pct(((1 + I.eps_growth[Y1] / 100) * (1 + I.eps_growth[Y2] / 100) - 1) * 100, 0)}</td>
+      <td class="num">${pct(I.rev_growth[Y1])} / ${pct(I.rev_growth[Y2])}</td><td class="num">${I.fwd_pe.toFixed(1)} <span style="color:var(--muted)">(${I.fwd_pe_10y.toFixed(1)})</span></td><td class="num">${pct(I.target_upside)}</td><td class="num">${I.buy_pct}%</td></tr>`;
+    return `<div class="scroll-x"><table class="lb"><thead><tr>
+      <th>Ranked by ${Y2} growth</th><th>Earnings<br>${Y1}</th><th>Earnings<br>${Y2}</th><th>${Y2} revision<br>since Sep 30, pts</th><th>Two years<br>combined</th><th>Revenue<br>${Y1} / ${Y2}</th><th>Forward P/E<br>(10-yr avg)</th><th>Analyst<br>upside</th><th>Buy<br>ratings</th>
+      </tr></thead><tbody>${rows}${idx}</tbody></table></div>`;
+  }
+
+  function sectors() {
+    return `<section class="sec" id="sectors" aria-labelledby="h-sectors">
+      <div class="sec-head"><h2 id="h-sectors">Sectors, ranked</h2>
+      <p>All 11 sectors side by side: how much earnings grow this year, how much analysts expect next year, and how each is priced. Green cells mark the leader in each column.</p></div>
+      <div class="verdict">${verdict()}</div>
+      <div class="picks">${MEASURES.map((m) => `<div class="pick"><div class="mk-k">${esc(m.label)}</div><b>${esc(m.pick.name)}</b><span>${m.say(m.pick)}</span></div>`).join("")}</div>
+      <div class="mk-row" style="grid-template-columns:minmax(0,1fr);margin-top:0">
+        <div class="panel-x">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+            <div><h3>Earnings growth by sector</h3><p class="sub" style="margin:0">Year over year. Bars past 65% are cut short (▸); the label shows the full number.</p></div>
+            <div class="legend-x"><span><i class="c26"></i>${Y1}</span><span><i class="c27"></i>${Y2} expected</span></div>
+          </div>
+          <div class="sort-btns" role="group" aria-label="Sort sectors by">${Object.entries(SORTS).map(([k, v]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sortKey}">Sort by ${esc(v.label.toLowerCase())}</button>`).join("")}</div>
+          <div class="schart" id="schart">${chart()}</div>
+        </div>
+      </div>
+      <div style="margin-top:22px">${leaderboard()}</div>
+      <p class="src-line">“Two years combined” compounds ${Y1} and ${Y2} growth. Forward P/E is price over the next 12 months of expected earnings, with the sector's own 10-year average in brackets. Analyst upside is the gap between analysts' average price target and the current price. None of this is investment advice.</p>
+    </section>`;
+  }
+
+  // consumer buckets from the Consumer Earnings Monitor data
+  function consumer() {
+    if (!R) return "";
+    const VERD = { strong: "Strong", steady: "Steady", choosy: "Choosy", strained: "Strained" };
+    const SEV = { strong: 0, steady: 1, choosy: 2, strained: 3 };
+    const hist = {};
+    R.reports.filter((r) => r.status !== "pending").forEach((r) => (hist[r.ticker] = hist[r.ticker] || []).push(r));
+    Object.values(hist).forEach((a) => a.sort((p, q) => q.report_date.localeCompare(p.report_date)));
+    const cards = R.categories.map((c) => {
+      const ts = R.retailers.filter((t) => t.category === c.key);
+      const now = ts.map((t) => hist[t.ticker]?.[0]).filter(Boolean);
+      if (!now.length) return "";
+      const n = {}; now.forEach((r) => (n[r.consumer.verdict] = (n[r.consumer.verdict] || 0) + 1));
+      const v = Object.keys(n).sort((x, y) => n[y] - n[x] || SEV[y] - SEV[x])[0];
+      const m = median(now.map((r) => r.metrics.comp_pct));
+      const growth = ts.every((t) => t.comp_is_growth);
+      return `<a class="bk" href="../earnings/index.html#${esc(c.key)}"><div class="top"><h3>${esc(c.short || c.name)}</h3><span class="v ${isNum(m) ? (m > 0 ? "up" : m < 0 ? "dn" : "") : ""}">${pct(m)}</span></div>
+        <div class="who">${ts.map((t) => esc(t.name)).join(", ")}</div>
+        <span class="tag ${v}">${VERD[v]}</span><span class="ml">median ${growth ? "growth" : "comp sales"}, latest quarter</span></a>`;
+    }).join("");
+    return `<section class="sec" id="consumer" aria-labelledby="h-consumer">
+      <div class="sec-head"><h2 id="h-consumer">Consumer companies, by bucket</h2>
+      <p>The biggest retailers, restaurants and travel companies, grouped the way shoppers spend. Each tile is the median same-store sales (or growth, where marked) from each company's latest report, and our read on the shopper. Tap a bucket for the company detail.</p></div>
+      <div class="buckets">${cards}</div>
+      <a class="more" href="../earnings/index.html">Open the full Consumer Earnings Monitor →</a>
+    </section>`;
+  }
+
+  main.innerHTML = hero() + sectors() + consumer();
+  main.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sort]"); if (!b) return;
+    sortKey = b.dataset.sort;
+    document.querySelectorAll("[data-sort]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.sort === sortKey)));
+    document.getElementById("schart").innerHTML = chart();
+  });
+  document.getElementById("foot").innerHTML = `S&amp;P 500 and sector estimates are from <a href="${esc(E.report_url)}" target="_blank" rel="noopener">${esc(E.source)}</a> (${fmtDate(E.as_of)}), FactSet's free weekly report, and are FactSet's figures. Growth rates are calendar-year, year over year, and blend reported results with analysts' estimates for quarters not yet reported. Consumer buckets come from each company's own earnings releases${R?.built ? `, last built ${fmtDate(R.built)}` : ""}.`;
+})();
+</script>
+</body>
+</html>
