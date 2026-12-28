@@ -160,7 +160,7 @@ def calendar_payload(days=21):
         if label and (r["date"], label) not in seen:
             seen.add((r["date"], label))
             out.append([r["date"], label])
-    print(f"  release calendar: {len(out)} dates", flush=True)
+    print(f"  release calendar: {len(out)} dates from {len(rows)} FRED rows through {rows[-1]['date'] if rows else 'none'}", flush=True)
     return out
 
 

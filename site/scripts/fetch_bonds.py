@@ -8,7 +8,7 @@ Sources, all free to republish:
                   estimate, Treasury's High Quality Market corporate bond curve, the Chicago
                   Fed's credit subindex, Fed and foreign holdings, corporate debt outstanding
   Federal Reserve the GZ corporate credit spread and the excess bond premium (FEDS Notes CSV)
-  Treasury        auction results and the average interest rate on federal debt (Fiscal Data API)
+  Treasury        auction results (TreasuryDirect, Fiscal Data as fallback) and the average interest rate on federal debt (Fiscal Data API)
 
 ICE BofA and Moody's spreads are not republished here: their licences on FRED forbid it.
 The page links to them instead.
@@ -44,6 +44,7 @@ TODAY = dt.date.today()
 LONG = "2007-01-01"
 EBP_CSV = "https://www.federalreserve.gov/econres/notes/feds-notes/ebp_csv.csv"
 FISCAL = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service"
+TREASURYDIRECT = "https://www.treasurydirect.gov/TA_WS/securities/auctioned"
 
 TENORS = [("1m", "DGS1MO"), ("3m", "DGS3MO"), ("6m", "DGS6MO"), ("1y", "DGS1"), ("2y", "DGS2"),
           ("3y", "DGS3"), ("5y", "DGS5"), ("7y", "DGS7"), ("10y", "DGS10"), ("20y", "DGS20"), ("30y", "DGS30")]
@@ -118,9 +119,46 @@ def first(rec, *names):
     return None
 
 
+def td_auctions(since):
+    """Coupon auctions from TreasuryDirect's auction web service, newest first. Fiscal Data's
+    auctions_query stopped at Oct 22, 2026 (checked Dec 28), while TreasuryDirect has same-day results."""
+    seen, out = set(), []
+    for kind in ("Note", "Bond", "TIPS"):
+        for r in get(f"{TREASURYDIRECT}?{urllib.parse.urlencode({'format': 'json', 'type': kind, 'pagesize': 80})}"):
+            date = (r.get("auctionDate") or r.get("competitiveAuctionCloseDate") or "")[:10]
+            hy = num(r.get("highYield"))
+            if not date or date < since or hy is None or (r.get("floatingRate") or "").lower() == "yes":
+                continue
+            key = (r.get("cusip"), date)
+            if key in seen:
+                continue
+            seen.add(key)
+            comp = num(r.get("subtotalCompetitiveParAwardedInsideOfOfferingAmount"))
+            share = lambda k: (num(r.get(k)) / comp * 100) if comp and num(r.get(k)) is not None else None  # noqa: E731
+            tips = (r.get("inflationProtected") or r.get("inflationIndexSecurity") or "").lower() == "yes"
+            term = (r.get("originalSecurityTerm") or r.get("securityTerm") or "").strip()
+            reopen = (r.get("reopening") or "").lower() == "yes"
+            label = f"{term} {'TIPS' if tips else (r.get('securityType') or '').lower()}{' (reopening)' if reopen else ''}".strip()
+            size = num(r.get("offeringAmount"))
+            out.append(dict(date=date, label=label, term=term, tips=tips, size=size / 1e9 if size else None,
+                            high_yield=hy, btc=num(r.get("bidToCoverRatio")),
+                            indirect=share("indirectBiddersCompetitiveParAwarded"),
+                            direct=share("directBiddersCompetitiveParAwarded"),
+                            dealer=share("primaryDealersCompetitiveParAwarded")))
+    out.sort(key=lambda a: a["date"], reverse=True)
+    return out
+
+
 def auctions():
     """The most recent coupon auctions (notes, bonds, TIPS), newest first."""
     since = (TODAY - dt.timedelta(days=200)).isoformat()
+    try:
+        out = td_auctions(since)
+        if out:
+            print(f"  auctions: {len(out)} coupon auctions since {since} from TreasuryDirect, newest {out[0]['date']}", flush=True)
+            return out
+    except Exception as err:  # fall back to Fiscal Data
+        print(f"  WARNING TreasuryDirect auctions: {err}", flush=True)
     # held auctions only: announced ones have no results yet
     # Notes and bonds only (TIPS are notes or bonds too): with bills included, 200 days is more than one
     # page, and the API returned the oldest page, so the table stuck at early October.
@@ -391,7 +429,7 @@ def supply_section(d, auc, rate):
                        "rows": [{"label": f"{day(a['date'])[:-6]} · {a['label']}",
                                  "cells": [a["size"] / 1e9 if a["size"] else None, a["high_yield"], a["btc"], a["indirect"], a["direct"], a["dealer"]]}
                                 for a in auc[:14]],
-                       "note": "Notes, bonds and TIPS (TIPS yields are real yields). Indirect bidders are mostly foreign central banks and funds bidding through dealers. Source: U.S. Treasury, Fiscal Data."})
+                       "note": "Notes, bonds and TIPS (TIPS yields are real yields). Indirect bidders are mostly foreign central banks and funds bidding through dealers. Source: U.S. Treasury, TreasuryDirect."})
     hold = [s for s in (d["GFDEBTN"], d["FDHBFIN"], d["TREAST"]) if s]
     if len(hold) == 3:
         tot, fgn, fed = last(d["GFDEBTN"]), last(d["FDHBFIN"]), last(d["TREAST"])
