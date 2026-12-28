@@ -20,6 +20,7 @@ as hand-written SVG.
 | `data/series.js` | Data snapshot (generated, do not edit by hand) |
 | `scripts/series_config.py` | **The list of indicators.** Add or remove series here |
 | `scripts/fetch_data.py` | Pulls every configured series from the FRED API |
+| `bonds/` | "Bond market": Treasury yields and the curve, corporate credit (Fed GZ spread, excess bond premium, Treasury HQM curve), auctions and supply, hand-kept market notes and a ratings primer, built by `scripts/fetch_bonds.py` |
 | `releases/` | "Inside the releases": CPI, PCE and GDP, jobs, JOLTS and AI exposure in detail, built by `scripts/fetch_releases.py` straight from the BLS and BEA |
 | `scripts/agencies.py` | Gets the newest months of CPI, jobs, PCE and retail sales straight from BLS, BEA and Census |
 | `../.github/workflows/site.yml` | Refreshes the data every weekday and deploys to GitHub Pages |
@@ -67,6 +68,16 @@ on that page, recomputed from about 110 BLS series and three BEA tables. It runs
 (the 14:00 UTC refresh). A section whose agency can't be reached keeps its previous data.
 Each February, add the new BLS relative-importance row to `RELATIVE_IMPORTANCE` in that script
 (it weights the CPI contributions chart).
+
+### Bond market
+
+`scripts/fetch_bonds.py` writes `bonds/data/bonds.js` every weekday run from FRED (Treasury yields,
+TIPS, the Fed's term premium, Treasury's HQM corporate curve, the Chicago Fed credit index, holdings
+and Z.1 corporate debt), the Fed Board's excess bond premium CSV and Treasury's Fiscal Data API
+(auctions, average interest rate). A source that is down keeps its previous data.
+ICE BofA and Moody's spreads are deliberately not republished (their FRED licences forbid it);
+the page links to them. Deals, headlines and private credit figures are hand-kept in
+`bonds/data/desk.json`: edit it and change `as_of` to update them.
 
 One-time setup:
 
@@ -143,7 +154,7 @@ blurbs; nothing is rewritten.
 
 `scripts/build_newsletter.py` writes the daily email from the same data the site uses. The site workflow saves a preview at `newsletter/latest.html` (macromoonshot.com/newsletter/latest.html).
 
-`.github/workflows/newsletter.yml` sends it: every day at 10:00 UTC it fetches fresh FRED data, the release calendar and news, writes the issue and gives it to Buttondown scheduled for **7:00 AM Eastern** (if the run starts after 7, it sends right away).
+`.github/workflows/newsletter.yml` sends it: it writes the next morning's issue from fresh FRED data, the release calendar and news, and gives it to Buttondown scheduled for **7:00 AM Eastern**. Because GitHub's scheduled runs here often start hours late, it tries six times between 00:30 and 10:00 UTC (about 7:30 PM to 5 AM ET). The first run that starts does the work, and the daily slug makes the rest no-ops. A run that starts between 7 AM and 7 PM ET does nothing, so nothing is ever sent late by accident. Overrides for an issue need to be on main by about 7 PM ET.
 
 Each day has a theme: Monday The Week Ahead (from FRED's release calendar), Tuesday Consumer Check-Up, Wednesday Price Watch, Thursday Jobs Pulse, Friday Company Clues (from the earnings page), Saturday Chart of the Week, Sunday The Big Question (rotating: recession, housing, inflation, consumer). Every issue opens with "One number to know today" and closes with "One thing to watch". The day after a jobs, CPI, PCE or GDP report, a "Just out" block leads.
 
