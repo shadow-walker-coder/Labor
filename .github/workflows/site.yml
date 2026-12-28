@@ -47,6 +47,9 @@ jobs:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
         run: python site/scripts/fetch_releases.py
+      - name: Build the commodities page (World Bank monthly prices)
+        continue-on-error: true   # keeps the previous commodities file if the World Bank site is down
+        run: python site/scripts/fetch_commodities.py
       - name: Fetch news headlines
         continue-on-error: true   # a news outage should never block the data refresh or deploy
         run: python site/scripts/fetch_news.py
@@ -62,6 +65,7 @@ jobs:
           [ -f site/data/news.js ] && git add site/data/news.js
           [ -f site/releases/data/releases.js ] && git add site/releases/data/releases.js
           [ -f site/newsletter/latest.html ] && git add site/newsletter/latest.html
+          [ -f site/commodities/data/commodities.js ] && git add site/commodities/data/commodities.js
           git diff --cached --quiet || { git commit -m "Refresh FRED data and news"; git push; }
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
