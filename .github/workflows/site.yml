@@ -53,8 +53,8 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python site/scripts/fetch_bonds.py
-      - name: Build the corporate profits page (BEA profits by industry, via FRED)
-        continue-on-error: true   # keeps the previous profits file if FRED is down
+      - name: Build the equity market page (Fed Z.1 and BEA profits, via FRED)
+        continue-on-error: true   # keeps the previous equity data file if FRED is down
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python site/scripts/fetch_profits.py
@@ -78,7 +78,7 @@ jobs:
           [ -f site/releases/data/releases.js ] && git add site/releases/data/releases.js
           [ -f site/newsletter/latest.html ] && git add site/newsletter/latest.html
           [ -f site/commodities/data/commodities.js ] && git add site/commodities/data/commodities.js
-          [ -f site/profits/data/profits.js ] && git add site/profits/data/profits.js
+          [ -f site/stocks/data/profits.js ] && git add site/stocks/data/profits.js
           git diff --cached --quiet || { git commit -m "Refresh FRED data and news"; git push; }
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'

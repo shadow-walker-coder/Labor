@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Corporate profits · Macro Moonshot</title>
-<meta name="description" content="How fast U.S. corporate profits are growing, industry by industry, and what the biggest consumer companies are reporting.">
+<title>Equity market · Macro Moonshot</title>
+<meta name="description" content="The U.S. stock market's value and valuation, corporate profits industry by industry, earnings news, and what the biggest consumer companies are reporting.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap">
 <link rel="stylesheet" href="../styles.css">
 <style>
@@ -103,6 +103,22 @@
 .lvl .q.cur .bar-v { background: var(--brand); opacity: 1; }
 .lvl .lbl { font: 500 10.5px/1 var(--mono); }
 .lvl .ql { font: 500 10px/1.2 var(--mono); color: var(--muted); text-align: center; }
+.vchart { width: 100%; height: auto; display: block; }
+.vchart .ax { font: 500 10.5px var(--mono); fill: var(--muted); }
+.vchart .grid { stroke: var(--line); }
+.vchart .ln { fill: none; stroke: var(--brand); stroke-width: 2; }
+.vchart .avg { stroke: var(--ink-2); stroke-dasharray: 4 4; opacity: .6; }
+.vchart .avgt { font: 500 10.5px var(--mono); fill: var(--ink-2); }
+.vchart .dot { fill: var(--brand); }
+.vchart .now { font: 600 11px var(--mono); fill: var(--ink); }
+.mk-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 860px) { .mk-row.two { grid-template-columns: minmax(0, 1fr); } }
+.news-list { list-style: none; margin: 0; padding: 0; }
+.news-list li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.news-list li:last-child { border-bottom: 0; }
+.news-list a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.news-list a:hover { text-decoration: underline; }
+.news-list .meta { display: block; color: var(--muted); font: 500 11.5px/1.4 var(--mono); margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -110,9 +126,9 @@
 <header class="wrap" id="top"><div class="mast">
   <div class="brand">
     <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--ink)"/><circle cx="43" cy="24" r="22" fill="var(--bg)"/><circle cx="50" cy="12" r="4" fill="var(--brand)"/></svg>
-    <h1>Corporate <em>Profits</em></h1>
+    <h1>Equity <em>Market</em></h1>
   </div>
-  <p>How fast American companies' profits are growing this year, which industries are pulling ahead, and what the biggest consumer companies are telling us. Built on the government's own profit figures, updated each time they are released.</p>
+  <p>What the U.S. stock market is worth and how richly it is priced, how fast company profits are growing and in which industries, the earnings news that moves them, and what the biggest consumer companies are telling us.</p>
 </div></header>
 
 <main class="wrap" id="main"></main>
@@ -122,9 +138,10 @@
 </footer>
 <script src="data/profits.js"></script>
 <script src="../earnings/data/earnings.js"></script>
+<script src="../earnings/data/earnings_news.js"></script>
 <script>
 (() => {
-  const P = window.PROFITS_DATA, R = window.RETAIL_DATA;
+  const P = window.PROFITS_DATA, R = window.RETAIL_DATA, N = window.EARNINGS_NEWS;
   const main = document.getElementById("main");
   if (!P) { main.innerHTML = "<p>No data yet.</p>"; return; }
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -163,13 +180,84 @@
   // a small year-earlier base (under $40bn a year) makes percent changes explode; flag it
   const small = (r) => !isNum(r.base) || r.base < 40;
 
-  // ---- 01: the total
+
+  // ---- 01: the stock market, from public-domain Fed and BEA data
+  function svgLine(pts, { avg, fmt, height = 210 }) {
+    const W = 560, H = height, l = 46, r = 70, t = 12, b = 24;
+    const ys = pts.map((p) => p[1]), lo = Math.min(...ys, avg) * 0.9, hi = Math.max(...ys, avg) * 1.05;
+    const X = (i) => l + (i / (pts.length - 1)) * (W - l - r), Yp = (v) => t + (1 - (v - lo) / (hi - lo)) * (H - t - b);
+    const ticks = [0, 1, 2, 3].map((k) => lo + ((hi - lo) * k) / 3);
+    const years = pts.map((p, i) => [p[0].slice(0, 4), i]).filter(([y, i]) => pts[i][0].slice(5, 7) === "01" && Number(y) % 5 === 0);
+    const d = pts.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Yp(p[1]).toFixed(1)}`).join("");
+    const last = pts.at(-1);
+    return `<svg class="vchart" viewBox="0 0 ${W} ${H}" role="img">
+      ${ticks.map((v) => `<line class="grid" x1="${l}" x2="${W - r}" y1="${Yp(v)}" y2="${Yp(v)}"/><text class="ax" x="${l - 6}" y="${Yp(v) + 3}" text-anchor="end">${fmt(v)}</text>`).join("")}
+      ${years.map(([y, i]) => `<text class="ax" x="${X(i)}" y="${H - 6}" text-anchor="middle">${y}</text>`).join("")}
+      <line class="avg" x1="${l}" x2="${W - r}" y1="${Yp(avg)}" y2="${Yp(avg)}"/><text class="avgt" x="${W - r + 4}" y="${Yp(avg) + 3}">avg ${fmt(avg)}</text>
+      <path class="ln" d="${d}"/><circle class="dot" cx="${X(pts.length - 1)}" cy="${Yp(last[1])}" r="3.5"/>
+      <text class="now" x="${W - r + 4}" y="${Yp(last[1]) + 4}">${fmt(last[1])}</text></svg>`;
+  }
+  function market() {
+    const Mk = P.market || {};
+    if (!Mk.equity || !Mk.gdp || !Mk.nfprofit) return "";
+    const by = (k) => Object.fromEntries(Mk[k].obs);
+    const E = by("equity"), G = by("gdp"), PR = by("nfprofit");
+    const dates = Mk.equity.obs.map(([d]) => d).filter((d) => isNum(G[d]) && isNum(PR[d]));
+    const last = Mk.equity.obs.at(-1)[0];
+    const toGdp = dates.map((d) => [d, (E[d] / G[d]) * 100]);   // both in billions
+    const toPro = dates.map((d) => [d, E[d] / PR[d]]);
+    const mean = (a) => a.reduce((x, y) => x + y[1], 0) / a.length;
+    const aG = mean(toGdp), aP = mean(toPro);
+    const nowG = toGdp.at(-1), nowP = toPro.at(-1);
+    const hiG = Math.max(...toGdp.map((p) => p[1])), hiP = Math.max(...toPro.map((p) => p[1]));
+    const yago = `${Number(last.slice(0, 4)) - 1}${last.slice(4)}`, yend = `${Number(last.slice(0, 4)) - 1}-10-01`;
+    const chgY = growth(E[last], E[yago]), chgYTD = last.slice(5, 7) === "10" ? null : growth(E[last], E[yend]);
+    const since = toGdp[0][0].slice(0, 4);
+    const rel = (now, avg, hi) => `${now >= hi - 1e-9 ? "The highest" : now > avg ? `${((now / avg - 1) * 100).toFixed(0)}% above the` : `${((1 - now / avg) * 100).toFixed(0)}% below the`}${now >= hi - 1e-9 ? ` since at least ${since}` : ` average since ${since}`}`;
+    const endQ = (iso) => `end of ${{ "01": "March", "04": "June", "07": "September", "10": "December" }[iso.slice(5, 7)]} ${iso.slice(0, 4)}`;
+    return `<section class="sec" id="market" aria-labelledby="h-market">
+      <div class="sec-head"><h2 id="h-market">The stock market</h2>
+      <p>What all U.S. nonfinancial companies' shares are worth, and how that compares with the size of the economy and with what those companies earn. Quarterly, from the Federal Reserve and BEA.</p></div>
+      <div class="mk-hero">
+        <div><div class="mk-k">Stock market value</div><div class="mk-v">$${(E[last] / 1000).toFixed(1)}T</div>
+          <div class="mk-s">Shares of U.S. nonfinancial companies, ${endQ(last)}.</div></div>
+        <div><div class="mk-k">Change</div><div class="mk-v next">${pct(chgY)}</div>
+          <div class="mk-s">over the past year${isNum(chgYTD) ? `, and <b>${pct(chgYTD)}</b> since the end of ${Number(last.slice(0, 4)) - 1}` : ""}.</div></div>
+        <div><div class="mk-k">Market value vs GDP</div><div class="mk-v">${nowG[1].toFixed(0)}%</div>
+          <div class="mk-s">${rel(nowG[1], aG, hiG)} (${aG.toFixed(0)}%).</div></div>
+        <div><div class="mk-k">Price vs profits</div><div class="mk-v">${nowP[1].toFixed(1)}×</div>
+          <div class="mk-s">Market value over a year's after-tax profits. ${rel(nowP[1], aP, hiP)} (${aP.toFixed(1)}×).</div></div>
+      </div>
+      <div class="mk-row two">
+        <div class="panel-x"><h3>Market value vs GDP</h3><p class="sub">Percent of a year's GDP, quarterly since ${since}</p>${svgLine(toGdp, { avg: aG, fmt: (v) => v.toFixed(0) + "%" })}</div>
+        <div class="panel-x"><h3>Price vs profits</h3><p class="sub">Market value ÷ a year's after-tax profits, nonfinancial companies</p>${svgLine(toPro, { avg: aP, fmt: (v) => v.toFixed(0) + "×" })}</div>
+      </div>
+      <p class="src-line">Daily index levels such as the S&amp;P 500 and the Dow are owned by S&amp;P Dow Jones Indices, which doesn't allow them to be republished without permission, and Nasdaq's are copyrighted too. So this page uses the Federal Reserve's own measure of the whole market, which lags by about ten weeks. For today's index levels, see <a href="https://www.spglobal.com/spdji/en/indices/equity/sp-500/" target="_blank" rel="noopener">S&amp;P 500</a> or <a href="https://www.nasdaq.com/market-activity/index/comp" target="_blank" rel="noopener">Nasdaq Composite</a>.</p>
+    </section>`;
+  }
+
+  // ---- 02: earnings news (built by the earnings news feed; skipped if that file is missing)
+  function news() {
+    if (!N || !Array.isArray(N.items) || !N.items.length) return "";
+    const items = [...N.items].sort((a, b) => String(b.published).localeCompare(String(a.published))).slice(0, 5);
+    const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
+    const safe = (u) => (/^https:\/\//.test(u || "") ? u : "#");
+    return `<section class="sec" id="news" aria-labelledby="h-news">
+      <div class="sec-head"><h2 id="h-news">Earnings news</h2>
+      <p>The newest headlines and filings that could move company earnings.</p></div>
+      <div class="panel-x"><ul class="news-list">${items.map((i) => `<li><a href="${esc(safe(i.link))}" target="_blank" rel="noopener">${esc(i.title)}</a>
+        <span class="meta">${esc(i.source || "")}${i.published ? ` · ${when(i.published)}` : ""}${i.kind === "filing" ? " · filing" : ""}${i.sectors?.length ? ` · ${esc(i.sectors.slice(0, 2).join(", "))}` : ""}</span></li>`).join("")}</ul>
+      <a class="more" href="../earnings/index.html#news">All earnings news →</a></div>
+    </section>`;
+  }
+
+  // ---- 03: corporate profits
   function hero() {
     const share = (ROW.last / (T.last + ROW.last)) * 100;
     const pts = (T.obs.slice(-8));
     const mx = Math.max(...pts.map(([, v]) => v));
     return `<section class="sec" id="total" aria-labelledby="h-total">
-      <div class="sec-head"><h2 id="h-total">U.S. corporate profits</h2>
+      <div class="sec-head"><h2 id="h-total">Corporate profits</h2>
       <p>Profits from current production at every U.S. corporation, public and private, as measured by the Bureau of Economic Analysis. This is the national-accounts cousin of S&amp;P 500 earnings: broader, and free of one-time investment gains.</p></div>
       <div class="mk-hero">
         <div><div class="mk-k">Growth, ${esc(ytdLabel)}</div><div class="mk-v next">${pct(T.ytd)}</div>
@@ -195,7 +283,7 @@
     </section>`;
   }
 
-  // ---- 02: industries ranked
+  // ---- 04: industries ranked
   const SORTS = {
     ytd: { label: ytdLabel, f: (r) => r.ytd },
     yoy: { label: `latest quarter (${qName(lastDate)})`, f: (r) => r.yoy },
@@ -278,7 +366,7 @@
     </section>`;
   }
 
-  // ---- 03: consumer buckets, from the Consumer Earnings Monitor's own data
+  // ---- 05: consumer buckets, from the Consumer Earnings Monitor's own data
   function consumer() {
     if (!R) return "";
     const VERD = { strong: "Strong", steady: "Steady", choosy: "Choosy", strained: "Strained" };
@@ -306,14 +394,14 @@
     </section>`;
   }
 
-  main.innerHTML = hero() + industries() + consumer();
+  main.innerHTML = market() + news() + hero() + industries() + consumer();
   main.addEventListener("click", (e) => {
     const b = e.target.closest("[data-sort]"); if (!b) return;
     sortKey = b.dataset.sort;
     document.querySelectorAll("[data-sort]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.sort === sortKey)));
     document.getElementById("schart").innerHTML = chart();
   });
-  document.getElementById("foot").innerHTML = `Profit figures are from the U.S. Bureau of Economic Analysis, <a href="https://apps.bea.gov/iTable/?reqid=19&amp;step=3&amp;isuri=1&amp;nipa_table_list=239&amp;categories=survey" target="_blank" rel="noopener">NIPA Table 6.16D, Corporate Profits by Industry</a>, read through <a href="https://fred.stlouisfed.org" target="_blank" rel="noopener">FRED</a>, and refresh automatically. Consumer buckets come from each company's own earnings releases${R?.built ? `, last built ${fmtDate(R.built)}` : ""}.`;
+  document.getElementById("foot").innerHTML = `Stock market value is from the Federal Reserve\'s <a href="https://www.federalreserve.gov/releases/z1/" target="_blank" rel="noopener">Financial Accounts of the United States (Z.1)</a>. Profit figures are from the U.S. Bureau of Economic Analysis, <a href="https://apps.bea.gov/iTable/?reqid=19&amp;step=3&amp;isuri=1&amp;nipa_table_list=239&amp;categories=survey" target="_blank" rel="noopener">NIPA Table 6.16D, Corporate Profits by Industry</a>, read through <a href="https://fred.stlouisfed.org" target="_blank" rel="noopener">FRED</a>, and refresh automatically. Consumer buckets come from each company's own earnings releases${R?.built ? `, last built ${fmtDate(R.built)}` : ""}.`;
 })();
 </script>
 </body>
