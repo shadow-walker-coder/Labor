@@ -9,6 +9,7 @@ on:
   schedule:
     - cron: "0 10 * * 1-5"   # weekdays before the 7 AM ET email, so the site matches it
     - cron: "0 14 * * 1-5"   # weekdays, after the 8:30 AM ET releases
+    - cron: "0 14 * * 0,6"   # weekends: crypto prices only (crypto trades every day, and CoinGecko asks for a refresh at least every 24 hours)
   workflow_dispatch:
 
 permissions:
@@ -33,6 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch data (FRED, plus the newest months straight from BLS, BEA and Census)
+        if: github.event.schedule != '0 14 * * 0,6'
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
@@ -41,16 +43,23 @@ jobs:
         run: python site/scripts/fetch_data.py
       - name: Build the release deep dives (BLS and BEA)
         # Once a weekday (skipped on the early run) to stay well inside the BLS's keyless daily limit
-        if: github.event.schedule != '0 10 * * 1-5'
+        if: github.event.schedule != '0 10 * * 1-5' && github.event.schedule != '0 14 * * 0,6'
         continue-on-error: true   # keeps the previous releases file if an agency is down
         env:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
         run: python site/scripts/fetch_releases.py
+      - name: Fetch crypto prices (CoinGecko)
+        continue-on-error: true   # keeps the previous crypto file if CoinGecko is down or rate-limits the runner
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: python site/scripts/fetch_crypto.py
       - name: Fetch news headlines
+        if: github.event.schedule != '0 14 * * 0,6'
         continue-on-error: true   # a news outage should never block the data refresh or deploy
         run: python site/scripts/fetch_news.py
       - name: Write the Daily Insights preview
+        if: github.event.schedule != '0 14 * * 0,6'
         continue-on-error: true   # newsletter/latest.html only; sending lives in newsletter.yml
         run: python site/scripts/build_newsletter.py
       - name: Commit refreshed data
@@ -61,6 +70,7 @@ jobs:
           git add site/data/series.js
           [ -f site/data/news.js ] && git add site/data/news.js
           [ -f site/releases/data/releases.js ] && git add site/releases/data/releases.js
+          [ -f site/crypto/data/crypto.js ] && git add site/crypto/data/crypto.js
           [ -f site/newsletter/latest.html ] && git add site/newsletter/latest.html
           git diff --cached --quiet || { git commit -m "Refresh FRED data and news"; git push; }
       - uses: actions/configure-pages@v5

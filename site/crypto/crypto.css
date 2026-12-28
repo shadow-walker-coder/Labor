@@ -1,0 +1,78 @@
+/* Crypto page: reuses ../styles.css and ../releases/releases.css (cards, charts, tables);
+   adds the verdict, price tiles, the news list, outlook panels, the primer and the links grid,
+   matching the bond market page. */
+.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: 6px; box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 18px; }
+.verdict.watch { border-left-color: var(--watch); }
+.verdict.concern { border-left-color: var(--concern); }
+.verdict h3 { margin: 0 0 4px; font: 600 22px/1.25 var(--display); letter-spacing: -0.015em; }
+.verdict p { margin: 0; color: var(--ink-2); max-width: 80ch; }
+@media (max-width: 560px) { .verdict { grid-template-columns: minmax(0, 1fr); } }
+
+.gauges { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.gauges.wide { margin-top: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.gauge { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gauge .g-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gauge .g-name { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.gauge .g-val { font: 500 28px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+.gauge p { margin: 0; font-size: 13px; color: var(--ink-2); flex: 1; }
+.gauge .src { font: 11px var(--mono); color: var(--muted); }
+.gauge a, .n-src a, .vsrc a, .tbl.fc a, .note a.cg { color: var(--accent); }
+.moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 2px 0 4px; }
+.moves div { min-width: 0; }
+.moves dt { font: 10.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.moves dd { margin: 0; font: 500 14px var(--mono); font-variant-numeric: tabular-nums; }
+.moves dd.good, .tbl td.num.up { color: var(--good); }
+.moves dd.concern, .tbl td.num.down { color: var(--concern); }
+.keys i.ln.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px) !important; }
+
+.news { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); }
+.news article { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 16px; padding: 14px 16px; border-top: 1px solid var(--line); align-items: start; }
+.news article:first-child { border-top: 0; }
+.news article > .tag { justify-self: start; margin-top: 2px; }
+.news .tag:not(.good):not(.watch):not(.concern) { color: var(--accent); background: var(--accent-soft); }
+.news h4 { margin: 0; font: 600 16px/1.35 var(--display); letter-spacing: -0.01em; }
+.news p { margin: 3px 0 0; font-size: 14.5px; color: var(--ink-2); max-width: 80ch; }
+.n-src { margin-top: 6px; font: 12px var(--mono); color: var(--muted); }
+@media (max-width: 560px) { .news article { grid-template-columns: minmax(0, 1fr); } }
+
+.horizons { display: grid; gap: 18px; }
+.horizon { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px 28px; }
+.horizon > header { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.horizon .span { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--brand); }
+.horizon h3 { margin: 4px 0 4px; font: 600 26px/1.15 var(--display); letter-spacing: -0.02em; }
+.horizon header p { margin: 0; color: var(--ink-2); max-width: 85ch; font-size: 15px; }
+.horizon h4 { margin: 0 0 8px; font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.views { grid-row: span 2; }
+.view { padding: 10px 0; border-top: 1px solid var(--line); }
+.view:first-of-type { border-top: 0; padding-top: 0; }
+.view b { font-weight: 600; font-size: 14.5px; }
+.view .when { margin-left: 8px; font: 12px var(--mono); color: var(--muted); }
+.view p { margin: 3px 0 0; font-size: 14px; color: var(--ink-2); }
+.vsrc { font: 12px var(--mono); white-space: nowrap; }
+.cases { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-self: start; }
+.case { border-radius: 6px; padding: 12px 14px; }
+.case.bull { background: var(--good-bg); }
+.case.bull h4 { color: var(--good); }
+.case.bear { background: var(--concern-bg); }
+.case.bear h4 { color: var(--concern); }
+.case ul, .watchlist ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+.case li, .watchlist li { margin: 0 0 5px; }
+.watchlist { align-self: start; border-top: 1px dashed var(--line); padding-top: 12px; }
+@media (max-width: 900px) { .horizon { grid-template-columns: minmax(0, 1fr); } .views { grid-row: auto; } }
+@media (max-width: 520px) { .cases { grid-template-columns: minmax(0, 1fr); } .horizon { padding: 16px; } }
+
+.tbl.fc { min-width: 760px; }
+.tbl.fc td, .tbl.fc th { text-align: left; white-space: normal; font: 13px var(--body); }
+.tbl.fc th { font: 600 11px var(--mono); }
+.tbl.fc td.num { text-align: right; font: 13px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl.fc td:first-child { font-weight: 600; }
+
+.explain.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 6px 32px; }
+.explain h3 { margin: 0 0 4px; font: 600 17px/1.3 var(--display); }
+.explain p { margin: 0 0 16px; font-size: 14.5px; color: var(--ink-2); max-width: 70ch; }
+
+.links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 4px 24px; }
+.links a { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 500; font-size: 14px; }
+.links a:hover { color: var(--accent); }
+.links a span { display: block; font: 12px var(--mono); color: var(--muted); font-weight: 400; }
+.note a.cg { font-weight: 600; }
