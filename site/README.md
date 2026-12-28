@@ -130,6 +130,22 @@ research files in the same shape as the existing entries and run:
 This merges them, recomputes derived fields and rewrites `data/earnings_summary.js`, which feeds the
 "What companies are saying" teaser on the main page.
 
+## Crypto (`crypto/`)
+
+Bitcoin, ether, Solana and XRP prices, the whole market, dollar stablecoins, and a hand-kept read on
+what is happening plus short-, mid- and long-term outlooks with bull and bear cases.
+
+- **Prices** (`crypto/data/crypto.js`) come from CoinGecko via `scripts/fetch_crypto.py`, which runs in
+  `site.yml` every day, weekends included (a weekend run refreshes crypto only). CoinGecko's terms ask
+  for a visible "Price data by CoinGecko" credit (in the page footer) and a refresh at least every 24
+  hours. Add a free Demo key as the `COINGECKO_API_KEY` secret for a steady rate limit; without one the
+  script uses the keyless public API. If a download fails the previous file stays.
+- **The headline reading** at the top is worked out in `crypto/crypto.js` from the prices: distance from
+  the record, the 200-day average and the 30-day change.
+- **What's happening, the outlooks and the forecast tracker** live in `crypto/data/view.js`, written by
+  hand from dated, linked reports. Forecasts are named firms' own; the page sets no price targets.
+  Revise `as_of` and the text at least monthly. The page says how far bitcoin has moved since `as_of`.
+
 ## Big questions
 
 Plain answers to four questions people ask most: when inflation gets back to 2%, whether AI is taking
