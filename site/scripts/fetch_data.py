@@ -25,7 +25,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from series_config import (CALENDAR_RELEASES, EXTRAS, MODEL_INPUTS, MODEL_SPREAD, MODEL_START, MODEL_TARGET,  # noqa: E402
+from series_config import (CALENDAR_RELEASES, CALENDAR_EXTRA, EXTRAS, MODEL_INPUTS, MODEL_SPREAD, MODEL_START, MODEL_TARGET,  # noqa: E402
                            RECESSION_SERIES, SECTION_INTROS, SECTIONS, SERIES, START)
 import agencies  # noqa: E402
 import nowcast  # noqa: E402
@@ -140,9 +140,17 @@ def calendar_payload(days=21):
         return []
     today = dt.date.today()
     try:
-        rows = fred("releases/dates", realtime_start=today.isoformat(),
-                    realtime_end=(today + dt.timedelta(days=days)).isoformat(),
-                    include_release_dates_with_no_data="true", sort_order="asc", limit=1000)["release_dates"]
+        # FRED lists every release (hundreds a day), so 1,000 rows covered only the next few days:
+        # page through with offset until the window is done.
+        rows = []
+        while True:
+            page = fred("releases/dates", realtime_start=today.isoformat(),
+                        realtime_end=(today + dt.timedelta(days=days)).isoformat(),
+                        include_release_dates_with_no_data="true", sort_order="asc", limit=1000,
+                        offset=len(rows))["release_dates"]
+            rows += page
+            if len(page) < 1000 or len(rows) >= 20000:
+                break
     except Exception as err:
         print(f"  WARNING release calendar: {err}", flush=True)
         return []
@@ -152,7 +160,20 @@ def calendar_payload(days=21):
         if label and (r["date"], label) not in seen:
             seen.add((r["date"], label))
             out.append([r["date"], label])
-    print(f"  release calendar: {len(out)} dates", flush=True)
+    # Fill gaps from the agencies' schedules, and weekly claims (Thursdays) when FRED has none that week.
+    end = (today + dt.timedelta(days=days)).isoformat()
+    extra = list(CALENDAR_EXTRA)
+    d = today + dt.timedelta(days=(3 - today.weekday()) % 7)
+    while d.isoformat() <= end:
+        week = {(d + dt.timedelta(days=k)).isoformat() for k in range(-3, 4)}
+        if not any(lab == "Jobless claims" and day in week for day, lab in out):
+            extra.append((d.isoformat(), "Jobless claims"))
+        d += dt.timedelta(days=7)
+    for day, label in extra:
+        if today.isoformat() <= day <= end and not any(lab == label and abs((dt.date.fromisoformat(x) - dt.date.fromisoformat(day)).days) <= 3 for x, lab in out):
+            out.append([day, label])
+    out.sort()
+    print(f"  release calendar: {len(out)} dates from {len(rows)} FRED rows through {rows[-1]['date'] if rows else 'none'}", flush=True)
     return out
 
 
