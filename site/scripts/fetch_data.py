@@ -140,9 +140,17 @@ def calendar_payload(days=21):
         return []
     today = dt.date.today()
     try:
-        rows = fred("releases/dates", realtime_start=today.isoformat(),
-                    realtime_end=(today + dt.timedelta(days=days)).isoformat(),
-                    include_release_dates_with_no_data="true", sort_order="asc", limit=1000)["release_dates"]
+        # FRED lists every release (hundreds a day), so 1,000 rows covered only the next few days:
+        # page through with offset until the window is done.
+        rows = []
+        while True:
+            page = fred("releases/dates", realtime_start=today.isoformat(),
+                        realtime_end=(today + dt.timedelta(days=days)).isoformat(),
+                        include_release_dates_with_no_data="true", sort_order="asc", limit=1000,
+                        offset=len(rows))["release_dates"]
+            rows += page
+            if len(page) < 1000 or len(rows) >= 20000:
+                break
     except Exception as err:
         print(f"  WARNING release calendar: {err}", flush=True)
         return []
