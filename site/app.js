@@ -91,7 +91,7 @@
     if (DATA.model) top.outlook = "GDP outlook";
     box.innerHTML = Object.entries(Object.assign(top, DATA.sections))
       .map(([key, label]) => `<a href="#${key}">${label}</a>`).join("") +
-      `<a class="out" href="bonds/index.html">Bond market →</a><a class="out" href="earnings/index.html">Company earnings →</a><a class="out" href="crypto/index.html">Crypto →</a>`;
+      `<a class="out" href="bonds/index.html">Bond market →</a><a class="out" href="commodities/index.html">Commodities →</a><a class="out" href="earnings/index.html">Company earnings →</a><a class="out" href="crypto/index.html">Crypto →</a>`;
   }
 
   function readingHtml(c) {
@@ -616,6 +616,7 @@
     if (col.length) lines.push({ label: "College grads, 25+", id: "LNS14027662", obs: col });
     const card = lineCard("Q_AI", "Unemployment rate by group", "%", lines, { ylim: [0, 16] });
     return { q: "Is AI really taking jobs?", tone, answer, ev, card, link: "jobs",
+      read: { href: "ai-jobs/index.html", text: "Read the feature: AI and young workers →" },
       note: "No official statistic counts jobs lost to AI. These are the places it would show up first.",
       change: "A clear sign would be young-worker and college-grad unemployment rising while the rest of the job market stays solid, and tech or office-support jobs falling as productivity speeds up." };
   }
@@ -746,6 +747,7 @@
         `<h4>The evidence</h4><ul class="ev">${q.ev.map((e) => `<li>${e}</li>`).join("")}</ul>` +
         (q.note ? `<p class="qnote">${q.note}</p>` : "") +
         `<p class="change"><b>What would change the answer:</b> ${q.change}</p>` +
+        (q.read ? `<a class="more read" href="${q.read.href}">${q.read.text}</a>` : "") +
         `<a class="more" href="#${q.link}">See the charts →</a></article>`;
     }).join("");
     sec.innerHTML = `<header class="sec-head"><h2>Big questions</h2><p>Straight answers to what people are asking about the economy, written automatically from the latest data on this page.</p></header>` +

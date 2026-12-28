@@ -181,3 +181,17 @@ To change a coming issue, add `newsletter/overrides/YYYY-MM-DD.json` (see the RE
 - Repository variable `NEWSLETTER_MODE` (optional): `send` is the default for the daily run; `draft` saves each issue as a Buttondown draft for you to send by hand; `off` pauses it.
 - A manual "Run workflow" asks test, draft or send (default test) plus an optional date. **test** creates a Buttondown draft and has Buttondown email it only to the address you type, so you see the real sender; draft and test issues use a `preview-…` slug so they never block the 7 AM send.
 - Each issue has the slug `daily-YYYY-MM-DD`, so a re-run on the same day won't send twice.
+
+## Commodities & metals (`commodities/`)
+
+Gold, silver, platinum, copper, aluminum, plus nickel, zinc, tin, lead and iron ore, with a short,
+mid and long-term outlook for the main five and a link to the home page's Energy section.
+
+- Prices: `scripts/fetch_commodities.py` reads the World Bank's monthly price workbook (The Pink
+  Sheet, CC BY 4.0, published early each month) and writes `commodities/data/commodities.js`. It
+  runs in the weekday refresh; no key needed. The headline, the price tiles and the first line of
+  each write-up are worked out from the numbers.
+- Outlooks: `commodities/data/outlook.json` is kept by hand from dated, linked reports (World Bank
+  Commodity Markets Outlook, WGC, Metals Focus, WPIC, ICSG, IEA). Forecast lines carry a Forecast
+  tag. Update the World Bank forecasts each April and October, and the market notes as news moves.
+- Daily exchange prices (LME, COMEX, LBMA) are licensed, so the page links to them instead.

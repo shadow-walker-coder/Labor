@@ -57,6 +57,10 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python site/scripts/fetch_bonds.py
+      - name: Build the commodities page (World Bank monthly prices)
+        if: github.event.schedule != '0 14 * * 0,6'
+        continue-on-error: true   # keeps the previous commodities file if the World Bank site is down
+        run: python site/scripts/fetch_commodities.py
       - name: Fetch crypto prices (CoinGecko)
         continue-on-error: true   # keeps the previous crypto file if CoinGecko is down or rate-limits the runner
         env:
@@ -81,6 +85,7 @@ jobs:
           [ -f site/releases/data/releases.js ] && git add site/releases/data/releases.js
           [ -f site/crypto/data/crypto.js ] && git add site/crypto/data/crypto.js
           [ -f site/newsletter/latest.html ] && git add site/newsletter/latest.html
+          [ -f site/commodities/data/commodities.js ] && git add site/commodities/data/commodities.js
           git diff --cached --quiet || { git commit -m "Refresh FRED data and news"; git push; }
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
