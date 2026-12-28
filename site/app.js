@@ -597,7 +597,13 @@
       const ff = lastOf("FEDFUNDS");
       ev.push(`<b>The Fed's own forecast</b> (<a href="${F.url}" target="_blank" rel="noopener">${F.label} projections</a>, median): headline PCE inflation of ${path}. ` +
         `Core PCE: ${F.median.core_pce.map((v, i) => `${v.toFixed(1)}% in ${F.years[i]}`).join(", ")}.` +
-        (ff ? ` Officials see the federal funds rate at ${F.median.fedfunds[0].toFixed(1)}% at the end of ${F.years[0]}, versus ${pct(ff[1], 2)} now${F.median.fedfunds[0] > ff[1] + 0.1 ? ", which points to a possible further rate increase, not cuts" : ""}.` : ""));
+        (ff ? (() => {
+          // A December projection comes after the year's last rate decision, so the year-end rate is already set: look a year ahead.
+          const i = F.meeting.slice(5, 7) === "12" && F.median.fedfunds.length > 1 ? 1 : 0, next = F.median.fedfunds[i];
+          return ` Officials see the federal funds rate at ${F.median.fedfunds[0].toFixed(1)}% at the end of ${F.years[0]}` +
+            (i ? ` and ${next.toFixed(1)}% at the end of ${F.years[1]}` : "") + `, versus a ${pct(ff[1], 2)} average in ${when("FEDFUNDS", ff)}` +
+            (next > (i ? F.median.fedfunds[0] : ff[1]) + 0.1 ? `, which points to ${i ? `rate increases in ${F.years[1]}` : "a possible further rate increase"}, not cuts` : next < (i ? F.median.fedfunds[0] : ff[1]) - 0.1 ? `, which points to rate cuts${i ? ` in ${F.years[1]}` : ""}` : "") + ".";
+        })() : ""));
     }
     if (core) {
       const c = core[core.length - 1], cp6 = paceOf(clv, 6);
@@ -693,7 +699,7 @@
     if (claimsCh !== null) lights.push(`jobless claims are ${signed(claimsCh, 0)}% from a year earlier`);
     if (lights.length) ev.push(`Warning lights: ${lights.join("; ")}.`);
     const F = window.FOMC_SEP;
-    if (F) ev.push(`Fed officials (${F.label} projections, median) expect real GDP growth of <b>${F.median.gdp[0].toFixed(1)}%</b> in ${F.years[0]} and ${F.median.gdp[1].toFixed(1)}% in ${F.years[1]}, with unemployment steady at ${F.median.unrate[0].toFixed(1)}%. No recession is in their forecast.`);
+    if (F) ev.push(`Fed officials (${F.label} projections, median) expect real GDP growth of <b>${F.median.gdp[0].toFixed(1)}%</b> in ${F.years[0]} and ${F.median.gdp[1].toFixed(1)}% in ${F.years[1]}, with unemployment at ${F.median.unrate[0].toFixed(1)}% and ${F.median.unrate[1].toFixed(1)}%. No recession is in their forecast.`);
     const pce = lastOf("PCEC96");
     if (pce) ev.push(`Consumer spending, two thirds of the economy, is up <b>${pct(pce[1])}</b> after inflation over the past year.`);
     const card = { key: "Q_GDP", title: "Real GDP growth", unit: "% annualized", decimals: 1, chart: "bar", years: 5,
