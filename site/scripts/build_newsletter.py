@@ -681,13 +681,22 @@ def send_to_buttondown(subject, body, slug, mode, now, day):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", help="issue date, YYYY-MM-DD (default: today, Eastern time)")
+    ap.add_argument("--next", action="store_true",
+                    help="build the issue for the next 7:00 AM ET send (today before 7, else tomorrow)")
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--no-send", action="store_true", help="never contact Buttondown")
     ap.add_argument("--summary", action="store_true", help="print the issue's plan as JSON")
     args = ap.parse_args()
 
     now = dt.datetime.now(ET)
-    day = dt.date.fromisoformat(args.date) if args.date else now.date()
+    if args.date:
+        day = dt.date.fromisoformat(args.date)
+    elif args.next:
+        # GitHub's scheduled runs can start hours late, so the issue is handed to Buttondown
+        # the evening before and Buttondown's own scheduler sends it at 7:00 AM ET.
+        day = now.date() if now.time() < SEND_AT else now.date() + dt.timedelta(days=1)
+    else:
+        day = now.date()
     ov_path = OVERRIDES / f"{day.isoformat()}.json"
     override = json.loads(ov_path.read_text()) if ov_path.exists() else {}
     if override:
