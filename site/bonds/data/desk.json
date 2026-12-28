@@ -1,0 +1,41 @@
+{
+  "as_of": "2026-12-28",
+  "note": "Hand-kept notes from news reports and research. Most figures are secondhand (news sites reporting Bloomberg, Reuters, Fitch or S&P data) and were not checked against the originals. Each links to where it was reported.",
+  "issuance": [
+    {"name": "US investment-grade bond sales, 2026", "value": "$1.88T", "note": "A record, beating 2020's $1.86T. Up 18.7% from a year earlier (through Nov 4).", "src": "Reuters/LSEG via The Standard", "url": "https://www.thestandard.com.hk/finance/article/347770/Big-Tech-drives-US-corporate-bond-sales-to-annual-record-high-data-shows"},
+    {"name": "Bonds sold by the five hyperscalers", "value": "$370.7B", "note": "Amazon, Alphabet, Meta, Microsoft and Oracle, about a fifth of all IG sales (through Nov 4).", "src": "Reuters/LSEG via The Standard", "url": "https://www.thestandard.com.hk/finance/article/347770/Big-Tech-drives-US-corporate-bond-sales-to-annual-record-high-data-shows"},
+    {"name": "US asset-backed issuance, 2026", "value": "$380B+", "note": "A post-crisis record, against $367B for all of 2025. AI-related ABS: $28.6B (through Nov 20).", "src": "Bloomberg via Debt Serious", "url": "https://debtserious.substack.com/p/weekender-21-november-2026"},
+    {"name": "New CLOs in October", "value": "$36.7B", "note": "Down 27.8% from a year earlier.", "src": "Egan-Jones", "url": "https://www.prnewswire.com/news-releases/egan-jones-examines-october-clo-issuance-credit-metrics-and-rating-differences-302937958.html"}
+  ],
+  "deals": [
+    {"date": "~Nov 19", "issuer": "SpaceX (GPU financing)", "deal": "Secured notes arranged by Goldman and Apollo, rated A-", "size": "$32B of $40B", "why": "Asset-backed AI chip debt priced like junk despite an A- rating", "grade": "ig"},
+    {"date": "~Nov 19", "issuer": "Blue Owl (Amazon-leased data center)", "deal": "Single-asset CMBS, 5-year", "size": "$513M", "why": "Data-center debt moving into securitized markets", "grade": "ig"},
+    {"date": "~Nov 18", "issuer": "Proofpoint (Thoma Bravo)", "deal": "High-yield bonds plus a $735M term loan", "size": "$1.25B", "why": "Buyout financing still clears, priced at 8.5% after guidance of 9%", "grade": "hy"},
+    {"date": "~Nov 18", "issuer": "Paramount", "deal": "Mixed investment-grade and junk package", "size": "$50B", "why": "One of the year's largest financings", "grade": "hy"},
+    {"date": "early Nov", "issuer": "Apple", "deal": "Seven-part dollar bond", "size": "~$7.5B", "why": "Blue-chip AA+ supply", "grade": "ig"}
+  ],
+  "deals_src": [{"label": "Debt Serious (Bloomberg), Nov 21", "url": "https://debtserious.substack.com/p/weekender-21-november-2026"}, {"label": "Reuters via The Standard, Nov 6", "url": "https://www.thestandard.com.hk/finance/article/347770/Big-Tech-drives-US-corporate-bond-sales-to-annual-record-high-data-shows"}],
+  "headlines": [
+    {"date": "2026-12-16", "head": "Riskiest junk bonds signal mounting distress", "text": "The gap between CCC-rated and BB-rated spreads hit its widest in three years. PIMCO, Loomis Sayles and others see default risk rising but stress far from crisis levels; CCC issuers cluster in telecom, cable, media and software.", "tag": "Junk", "tone": "watch", "src": "Reuters via Kitco", "url": "https://www.kitco.com/news/off-the-wire/2026-12-16/riskiest-us-junk-bonds-signal-mounting-distress-fuel-broader-credit"},
+    {"date": "2026-12-11", "head": "Egan-Jones: spreads wider on the year, coverage steady", "text": "Median interest coverage across 408 non-financial S&P 500 issuers is 11.3 times, with no clear trend since December 2023.", "tag": "Research", "tone": "info", "src": "Egan-Jones via Morningstar", "url": "https://www.morningstar.com/news/pr-newswire/20261211ne17369/egan-jones-credit-summary-finds-wider-spreads-steady-coverage"},
+    {"date": "2026-12-09", "head": "Fed raises rates a quarter point and signals more in 2027", "text": "The target range moved to 4.00% to 4.25%. Nine officials project two more increases next year and eight project three.", "tag": "Rates", "tone": "info", "src": "Real Investment Advice", "url": "https://realinvestmentadvice.com/resources/blog/the-fed-raises-rates-what-comes-next/"},
+    {"date": "2026-11-25", "head": "NY Fed: stress in junk bonds jumps in November", "text": "The high-yield part of the New York Fed's Corporate Bond Market Distress Index rose to 0.22 from 0.15, the highest since May 2025.", "tag": "Junk", "tone": "watch", "src": "Wallstreetcn via Longbridge", "url": "https://longbridge.com/en/news/306814652"},
+    {"date": "2026-11-25", "head": "CoreWeave bonds hit record lows", "text": "Its 9% notes due 2031 fell to 76.4 cents on the dollar on Nov 24. A default-swap basket on Microsoft and three other big cloud buyers hit a record.", "tag": "AI credit", "tone": "concern", "src": "24/7 Wall St", "url": "https://247wallst.com/investing/2026/11/25/the-bond-market-is-flashing-a-warning-on-coreweave-stock/"},
+    {"date": "2026-11-25", "head": "Junk bonds have their worst week of 2026", "text": "CCC-rated bonds led the sell-off in the week to Nov 20; 65 bonds from 37 issuers fell 5 points or more. Goldman raised its 2027 year-end high-yield spread forecast.", "tag": "Junk", "tone": "watch", "src": "Fixed Income News Australia", "url": "https://www.fixedincomenews.com.au/us-junk-bond-spreads-post-biggest-weekly-blowout-of-2026-as-cccs-lead-sell-off/"},
+    {"date": "2026-11-24", "head": "Partners Group splits a $7.2B evergreen fund", "text": "The latest private-market fund to restructure as withdrawal requests pile up.", "tag": "Private credit", "tone": "concern", "src": "Yardeni monitor", "url": "https://yardeni.com/tools/private-credit-monitor"}
+  ],
+  "private_credit": [
+    {"name": "Fitch US private credit default rate (12 months)", "value": "6.3%", "detail": "A record; the fourth straight quarterly rise", "src": "Yardeni, Oct 30", "url": "https://yardeni.com/tools/private-credit-monitor"},
+    {"name": "Moody's \"true\" default rate", "value": "~5.8%", "detail": "Versus ~4% reported, counting payment-in-kind switches and amendments", "src": "Yardeni, Oct 14", "url": "https://yardeni.com/tools/private-credit-monitor"},
+    {"name": "BDC median non-accruals", "value": "2.8%", "detail": "Q2 2026, the highest since 2017", "src": "Yardeni, Sep 2", "url": "https://yardeni.com/tools/private-credit-monitor"},
+    {"name": "BCRED Q3 withdrawal requests paid", "value": "49.9%", "detail": "$2.13B paid at $23.51 NAV", "src": "RIA, Nov 20", "url": "https://realinvestmentadvice.com/resources/blog/private-credit-redemptions-why-investors-still-cant-get-out/"},
+    {"name": "Blue Owl OTIC withdrawal requests", "value": "~39%", "detail": "Paid out 5%, the cap", "src": "RIA, Nov 20", "url": "https://realinvestmentadvice.com/resources/blog/private-credit-redemptions-why-investors-still-cant-get-out/"},
+    {"name": "Listed BDCs, median price to NAV", "value": "~0.88", "detail": "Blue Owl OBDC about 0.77", "src": "RIA, Nov 20", "url": "https://realinvestmentadvice.com/resources/blog/private-credit-redemptions-why-investors-still-cant-get-out/"},
+    {"name": "Non-traded BDC net flows", "value": "Negative", "detail": "The first time on record (Q2 2026)", "src": "PitchBook LCD", "url": "https://pitchbook.com/news/articles/global-private-credit-survey-default-risk-in-focus"}
+  ],
+  "clo_watch": [
+    {"text": "Distressed exchanges are 79% of CLO defaults in 2026", "src": "ASR, Nov 3", "url": "https://asreport.americanbanker.com/news/distressed-debt-exchanges-far-outweigh-bankruptcies-in-clo-portfolios"},
+    {"text": "Commercial real estate CLOs: delinquency 5.50%, office loans about 23%, 10 deals unwound in 2026", "src": "Morningstar DBRS", "url": "https://dbrs.morningstar.com/insights/commentary/493701/quarterly-us-cre-clo-report-2026-ytd-issuance-outpaces-full-year-2025-delinquency-rates-rises-as-special-servicing-rates-trends-lower-this-year"},
+    {"text": "Most CLOs cap CCC-rated loans at 7.5% of the pool; above that, cash is diverted to the safest tranches", "src": "", "url": ""}
+  ]
+}
