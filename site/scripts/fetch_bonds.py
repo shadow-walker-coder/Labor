@@ -69,7 +69,14 @@ def get(url, as_json=True):
 
 def fred(sid, start=LONG, freq="m", agg="avg", units="lin"):
     """[(date, value)] with missing values dropped."""
-    obs = observations(sid, start, units, freq, agg)
+    for attempt in range(3):  # FRED sometimes answers 500 for a moment
+        try:
+            obs = observations(sid, start, units, freq, agg)
+            break
+        except urllib.error.HTTPError as err:
+            if err.code < 500 or attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
     out = [(d, v) for d, v in obs if v is not None]
     print(f"  {sid}: {len(out)} observations", flush=True)
     return out
