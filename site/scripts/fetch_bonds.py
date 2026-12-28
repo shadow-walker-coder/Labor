@@ -127,11 +127,6 @@ def auctions():
     if len(rows) < 20:  # the date filter misbehaved: take the newest records and filter here
         rows = [r for r in fiscal("v1/accounting/od/auctions_query", sort="-auction_date", **{"page[size]": "300"})
                 if since <= (r.get("auction_date") or "") <= TODAY.isoformat()]
-    from collections import Counter
-    for r in rows[:40]:
-        print("   ", r.get("auction_date"), r.get("security_type"), r.get("security_term"), r.get("high_yield"), r.get("high_investment_rate"), r.get("avg_med_yield"), flush=True)
-    print(f"  sample: { {k: v for k, v in (rows[-1] if rows else {}).items() if k in ('auction_date', 'security_type', 'security_term', 'high_yield', 'bid_to_cover_ratio', 'offering_amt', 'comp_accepted', 'indirect_bidder_accepted', 'reopening')} }", flush=True)
-    print(f"  auction rows: {len(rows)}; types {Counter((r.get('security_type'), r.get('high_yield') not in (None, '', 'null')) for r in rows)}", flush=True)
     out = []
     for r in rows:
         kind = (r.get("security_type") or "").strip()
@@ -144,7 +139,7 @@ def auctions():
             continue  # announced, not yet held
         comp = num(first(r, "comp_accepted", "total_accepted"))
         share = lambda k: (num(r.get(k)) / comp * 100) if comp and num(r.get(k)) is not None else None  # noqa: E731
-        term = (r.get("security_term") or "").strip()
+        term = (first(r, "original_security_term", "security_term") or "").strip()
         reopen = (r.get("reopening") or "").strip().lower() == "yes"
         label = f"{term} {'TIPS' if tips else kind.lower()}{' (reopening)' if reopen else ''}".strip()
         out.append(dict(date=r.get("auction_date"), label=label, term=term, tips=tips,
