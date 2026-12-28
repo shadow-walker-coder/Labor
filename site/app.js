@@ -91,7 +91,7 @@
     if (DATA.model) top.outlook = "GDP outlook";
     box.innerHTML = Object.entries(Object.assign(top, DATA.sections))
       .map(([key, label]) => `<a href="#${key}">${label}</a>`).join("") +
-      `<a class="out" href="bonds/index.html">Bond market →</a><a class="out" href="earnings/index.html">Company earnings →</a>`;
+      `<a class="out" href="bonds/index.html">Bond market →</a><a class="out" href="commodities/index.html">Commodities →</a><a class="out" href="earnings/index.html">Company earnings →</a>`;
   }
 
   function readingHtml(c) {
