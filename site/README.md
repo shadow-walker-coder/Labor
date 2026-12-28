@@ -154,7 +154,7 @@ blurbs; nothing is rewritten.
 
 `scripts/build_newsletter.py` writes the daily email from the same data the site uses. The site workflow saves a preview at `newsletter/latest.html` (macromoonshot.com/newsletter/latest.html).
 
-`.github/workflows/newsletter.yml` sends it: every day at 10:00 UTC it fetches fresh FRED data, the release calendar and news, writes the issue and gives it to Buttondown scheduled for **7:00 AM Eastern** (if the run starts after 7, it sends right away).
+`.github/workflows/newsletter.yml` sends it: it writes the next morning's issue from fresh FRED data, the release calendar and news, and gives it to Buttondown scheduled for **7:00 AM Eastern**. Because GitHub's scheduled runs here often start hours late, it tries six times between 00:30 and 10:00 UTC (about 7:30 PM to 5 AM ET). The first run that starts does the work, and the daily slug makes the rest no-ops. A run that starts between 7 AM and 7 PM ET does nothing, so nothing is ever sent late by accident. Overrides for an issue need to be on main by about 7 PM ET.
 
 Each day has a theme: Monday The Week Ahead (from FRED's release calendar), Tuesday Consumer Check-Up, Wednesday Price Watch, Thursday Jobs Pulse, Friday Company Clues (from the earnings page), Saturday Chart of the Week, Sunday The Big Question (rotating: recession, housing, inflation, consumer). Every issue opens with "One number to know today" and closes with "One thing to watch". The day after a jobs, CPI, PCE or GDP report, a "Just out" block leads.
 
