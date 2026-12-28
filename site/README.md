@@ -21,7 +21,7 @@ as hand-written SVG.
 | `scripts/series_config.py` | **The list of indicators.** Add or remove series here |
 | `scripts/fetch_data.py` | Pulls every configured series from the FRED API |
 | `bonds/` | "Bond market": Treasury yields and the curve, corporate credit (Fed GZ spread, excess bond premium, Treasury HQM curve), auctions and supply, hand-kept market notes and a ratings primer, built by `scripts/fetch_bonds.py` |
-| `releases/` | "Inside the releases": CPI, PCE and GDP, jobs, JOLTS and AI exposure in detail, built by `scripts/fetch_releases.py` straight from the BLS and BEA |
+| `releases/` | "Inside the releases": CPI, PCE, income and spending, retail sales, jobs, JOLTS, GDP and AI exposure in detail, built by `scripts/fetch_releases.py` straight from the BLS and BEA |
 | `scripts/agencies.py` | Gets the newest months of CPI, jobs, PCE and retail sales straight from BLS, BEA and Census |
 | `../.github/workflows/site.yml` | Refreshes the data every weekday and deploys to GitHub Pages |
 
@@ -40,7 +40,7 @@ On GitHub, `.github/workflows/site.yml` refreshes the data every weekday, on pus
 `main` that touch `site/`, on pull requests, and on demand from the Actions tab. It
 commits the new data and, outside pull requests, deploys `site/` to GitHub Pages.
 If most downloads fail, it keeps the existing data instead of overwriting it.
-It runs at 10:00 UTC (before the 7 AM ET email) and 14:00 UTC (after the 8:30 AM ET releases).
+It runs weekdays at 10:00 UTC (before the 7 AM ET email), 14:00 UTC (after the 8:30 AM ET releases) and 16:00 UTC (after the 10:00 AM ET releases).
 
 ### Straight from the agencies
 
@@ -64,8 +64,9 @@ Set the repository variable or environment `AGENCY_SOURCES=off` to use FRED alon
 ### Inside the releases
 
 `scripts/fetch_releases.py` writes `releases/data/releases.js`: every chart, table and sentence
-on that page, recomputed from about 110 BLS series and three BEA tables. It runs once a weekday
-(the 14:00 UTC refresh). A section whose agency can't be reached keeps its previous data.
+on that page, recomputed from about 120 BLS series, five BEA tables and the Census Bureau's advance
+retail sales. It runs on every refresh, so each write-up switches to a new month on the first run
+after the release. A month an agency skipped (October 2025) is left blank and named in the text. A section whose agency can't be reached keeps its previous data.
 Each February, add the new BLS relative-importance row to `RELATIVE_IMPORTANCE` in that script
 (it weights the CPI contributions chart).
 
@@ -129,6 +130,22 @@ research files in the same shape as the existing entries and run:
 This merges them, recomputes derived fields and rewrites `data/earnings_summary.js`, which feeds the
 "What companies are saying" teaser on the main page.
 
+## Crypto (`crypto/`)
+
+Bitcoin, ether, Solana and XRP prices, the whole market, dollar stablecoins, and a hand-kept read on
+what is happening plus short-, mid- and long-term outlooks with bull and bear cases.
+
+- **Prices** (`crypto/data/crypto.js`) come from CoinGecko via `scripts/fetch_crypto.py`, which runs in
+  `site.yml` every day, weekends included (a weekend run refreshes crypto only). CoinGecko's terms ask
+  for a visible "Price data by CoinGecko" credit (in the page footer) and a refresh at least every 24
+  hours. Add a free Demo key as the `COINGECKO_API_KEY` secret for a steady rate limit; without one the
+  script uses the keyless public API. If a download fails the previous file stays.
+- **The headline reading** at the top is worked out in `crypto/crypto.js` from the prices: distance from
+  the record, the 200-day average and the 30-day change.
+- **What's happening, the outlooks and the forecast tracker** live in `crypto/data/view.js`, written by
+  hand from dated, linked reports. Forecasts are named firms' own; the page sets no price targets.
+  Revise `as_of` and the text at least monthly. The page says how far bitcoin has moved since `as_of`.
+
 ## Big questions
 
 Plain answers to four questions people ask most: when inflation gets back to 2%, whether AI is taking
@@ -164,3 +181,17 @@ To change a coming issue, add `newsletter/overrides/YYYY-MM-DD.json` (see the RE
 - Repository variable `NEWSLETTER_MODE` (optional): `send` is the default for the daily run; `draft` saves each issue as a Buttondown draft for you to send by hand; `off` pauses it.
 - A manual "Run workflow" asks test, draft or send (default test) plus an optional date. **test** creates a Buttondown draft and has Buttondown email it only to the address you type, so you see the real sender; draft and test issues use a `preview-…` slug so they never block the 7 AM send.
 - Each issue has the slug `daily-YYYY-MM-DD`, so a re-run on the same day won't send twice.
+
+## Commodities & metals (`commodities/`)
+
+Gold, silver, platinum, copper, aluminum, plus nickel, zinc, tin, lead and iron ore, with a short,
+mid and long-term outlook for the main five and a link to the home page's Energy section.
+
+- Prices: `scripts/fetch_commodities.py` reads the World Bank's monthly price workbook (The Pink
+  Sheet, CC BY 4.0, published early each month) and writes `commodities/data/commodities.js`. It
+  runs in the weekday refresh; no key needed. The headline, the price tiles and the first line of
+  each write-up are worked out from the numbers.
+- Outlooks: `commodities/data/outlook.json` is kept by hand from dated, linked reports (World Bank
+  Commodity Markets Outlook, WGC, Metals Focus, WPIC, ICSG, IEA). Forecast lines carry a Forecast
+  tag. Update the World Bank forecasts each April and October, and the market notes as news moves.
+- Daily exchange prices (LME, COMEX, LBMA) are licensed, so the page links to them instead.

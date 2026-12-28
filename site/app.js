@@ -91,7 +91,7 @@
     if (DATA.model) top.outlook = "GDP outlook";
     box.innerHTML = Object.entries(Object.assign(top, DATA.sections))
       .map(([key, label]) => `<a href="#${key}">${label}</a>`).join("") +
-      `<a class="out" href="bonds/index.html">Bond market →</a><a class="out" href="earnings/index.html">Company earnings →</a>`;
+      `<a class="out" href="bonds/index.html">Bond market →</a><a class="out" href="commodities/index.html">Commodities →</a><a class="out" href="earnings/index.html">Company earnings →</a><a class="out" href="crypto/index.html">Crypto →</a>`;
   }
 
   function readingHtml(c) {
@@ -142,7 +142,7 @@
           readingHtml(c) +
           (hasData(c) ? `<div class="chart" data-key="${c.key}"></div>` : "") +
           `<p class="blurb">${c.blurb}</p>` +
-          `<div class="srcs">${directHtml(c)}FRED: ${srcs}</div>`;
+          `<div class="srcs">${c.publisher ? `Published by the <a href="${c.publisher.url}" target="_blank" rel="noopener">${c.publisher.name}</a> · ` : ""}${directHtml(c)}FRED: ${srcs}</div>`;
         grid.appendChild(card);
       }
       sec.appendChild(grid);
@@ -308,6 +308,32 @@
     return (+t === 0 ? "" : x > 0 ? "+" : "−") + t;
   };
   const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+
+  // Household credit stress, from the Federal Reserve Board's charge-off and delinquency release
+  // (commercial banks, 30+ days past due, seasonally adjusted). Judged on all three household lines
+  // against a year earlier, so the wording follows each new quarter.
+  function householdCredit() {
+    const c = findCard("DELINQUENCY");
+    if (!c) return null;
+    const rows = c.lines.map((l, i) => {
+      const n = lastOf("DELINQUENCY", i), a = backOf("DELINQUENCY", 4, i);
+      return n && a ? { label: l.label, now: n[1], ago: a[1], ch: n[1] - a[1], date: n[0] } : null;
+    }).filter(Boolean);
+    if (!rows.length) return null;
+    const card = rows.find((r) => r.label === "Credit cards") || rows[0];
+    const worst = Math.max(...rows.map((r) => r.ch)), best = Math.min(...rows.map((r) => r.ch));
+    let state, tone;
+    if (card.now >= 3.5 || worst >= 0.3) { state = "building"; tone = card.now >= 3.5 || worst >= 0.5 ? "concern" : "watch"; }
+    else if (worst >= 0.15) { state = "edging"; tone = "watch"; }
+    else if (worst <= -0.1) { state = "easing"; tone = "good"; }
+    else { state = "stable"; tone = "good"; }
+    const head = state === "building" ? "Household credit stress is building"
+      : state === "edging" ? "Household late payments are edging up"
+      : state === "easing" ? "Household credit stress is easing"
+      : best <= -0.1 ? `Household credit stress remains stable, with ${rows.find((r) => r.ch === best).label.toLowerCase()} improving`
+      : "Household credit stress remains stable";
+    return { state, tone, head, rows, card, date: card.date };
+  }
   const qLabel = (d) => { const t = toDate(d); return "Q" + (Math.floor(t.getUTCMonth() / 3) + 1) + " " + t.getUTCFullYear(); };
   const TONE = { good: "Healthy", watch: "Watch", concern: "Concern" };
 
@@ -396,6 +422,19 @@
       out.push({ topic: "Consumer spending", tone: v >= 2 ? "good" : v >= 0.5 ? "watch" : "concern", head, text });
     }
 
+    // Household credit (Federal Reserve Board delinquency rates)
+    const hc = householdCredit();
+    if (hc) {
+      const name = { "Credit cards": "credit card balances", "Other consumer": "other consumer loans", "Mortgages": "mortgages" };
+      const parts = hc.rows.map((r) => `${pct(r.now, 2)} of ${name[r.label] || r.label.toLowerCase()} (${pct(r.ago, 2)} a year earlier)`);
+      let text = `In ${qLabel(hc.date)}, ${parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0]} at U.S. banks were 30 or more days past due.`;
+      text += hc.state === "stable" || hc.state === "easing"
+        ? " Late payments are holding at or below last year's levels, so households are keeping up with their debts."
+        : " Late payments are higher than a year ago, a sign some households are struggling to keep up.";
+      text += ` Source: <a href="https://www.federalreserve.gov/releases/chargeoff/delallsa.htm" target="_blank" rel="noopener">Federal Reserve Board</a>.`;
+      out.push({ topic: "Household credit", tone: hc.tone, head: hc.head, text });
+    }
+
     // Rates and energy
     const ten = lastOf("DGS10"), tenAgo = backOf("DGS10", 12), wti = lastOf("CRUDE"), wtiAgo = backOf("CRUDE", 12), gas = lastOf("GASREGCOVM");
     if (ten && wti) {
@@ -448,8 +487,13 @@
       return [v >= 20 ? "concern" : v >= 5 ? "watch" : "good", `${signed(v, 1)} net %`, "Share of banks tightening business loan standards, from the Fed's loan officer survey."];
     });
     add("Household credit stress", () => {
-      const n = lastOf("DELINQUENCY")[1], a = backOf("DELINQUENCY", 4)[1];
-      return [n >= 3.5 ? "concern" : n >= 3 || n - a >= 0.3 ? "watch" : "good", pct(n, 2), `Credit card delinquency rate, ${n >= a ? "up" : "down"} ${Math.abs(n - a).toFixed(2)} points over the year.`];
+      const hc = householdCredit();
+      if (!hc) return null;
+      const name = { building: "Household credit stress building", edging: "Household late payments edging up",
+        easing: "Household credit stress easing", stable: "Household credit stress stable" }[hc.state];
+      const n = hc.card.now, a = hc.card.ago;
+      const others = hc.rows.filter((r) => r !== hc.card).map((r) => `${r.label.toLowerCase()} ${pct(r.now, 2)}`).join(", ");
+      return [hc.tone, pct(n, 2), `Credit card delinquency rate, ${n >= a ? "up" : "down"} ${Math.abs(n - a).toFixed(2)} points over the year${others ? `; ${others}` : ""}. Federal Reserve Board data.`, name];
     });
     add("Thin savings cushion", () => {
       const v = lastOf("PSAVERT")[1];
@@ -553,7 +597,13 @@
       const ff = lastOf("FEDFUNDS");
       ev.push(`<b>The Fed's own forecast</b> (<a href="${F.url}" target="_blank" rel="noopener">${F.label} projections</a>, median): headline PCE inflation of ${path}. ` +
         `Core PCE: ${F.median.core_pce.map((v, i) => `${v.toFixed(1)}% in ${F.years[i]}`).join(", ")}.` +
-        (ff ? ` Officials see the federal funds rate at ${F.median.fedfunds[0].toFixed(1)}% at the end of ${F.years[0]}, versus ${pct(ff[1], 2)} now${F.median.fedfunds[0] > ff[1] + 0.1 ? ", which points to a possible further rate increase, not cuts" : ""}.` : ""));
+        (ff ? (() => {
+          // A December projection comes after the year's last rate decision, so the year-end rate is already set: look a year ahead.
+          const i = F.meeting.slice(5, 7) === "12" && F.median.fedfunds.length > 1 ? 1 : 0, next = F.median.fedfunds[i];
+          return ` Officials see the federal funds rate at ${F.median.fedfunds[0].toFixed(1)}% at the end of ${F.years[0]}` +
+            (i ? ` and ${next.toFixed(1)}% at the end of ${F.years[1]}` : "") + `, versus a ${pct(ff[1], 2)} average in ${when("FEDFUNDS", ff)}` +
+            (next > (i ? F.median.fedfunds[0] : ff[1]) + 0.1 ? `, which points to ${i ? `rate increases in ${F.years[1]}` : "a possible further rate increase"}, not cuts` : next < (i ? F.median.fedfunds[0] : ff[1]) - 0.1 ? `, which points to rate cuts${i ? ` in ${F.years[1]}` : ""}` : "") + ".";
+        })() : ""));
     }
     if (core) {
       const c = core[core.length - 1], cp6 = paceOf(clv, 6);
@@ -616,6 +666,7 @@
     if (col.length) lines.push({ label: "College grads, 25+", id: "LNS14027662", obs: col });
     const card = lineCard("Q_AI", "Unemployment rate by group", "%", lines, { ylim: [0, 16] });
     return { q: "Is AI really taking jobs?", tone, answer, ev, card, link: "jobs",
+      read: { href: "ai-jobs/index.html", text: "Read the feature: AI and young workers →" },
       note: "No official statistic counts jobs lost to AI. These are the places it would show up first.",
       change: "A clear sign would be young-worker and college-grad unemployment rising while the rest of the job market stays solid, and tech or office-support jobs falling as productivity speeds up." };
   }
@@ -648,7 +699,7 @@
     if (claimsCh !== null) lights.push(`jobless claims are ${signed(claimsCh, 0)}% from a year earlier`);
     if (lights.length) ev.push(`Warning lights: ${lights.join("; ")}.`);
     const F = window.FOMC_SEP;
-    if (F) ev.push(`Fed officials (${F.label} projections, median) expect real GDP growth of <b>${F.median.gdp[0].toFixed(1)}%</b> in ${F.years[0]} and ${F.median.gdp[1].toFixed(1)}% in ${F.years[1]}, with unemployment steady at ${F.median.unrate[0].toFixed(1)}%. No recession is in their forecast.`);
+    if (F) ev.push(`Fed officials (${F.label} projections, median) expect real GDP growth of <b>${F.median.gdp[0].toFixed(1)}%</b> in ${F.years[0]} and ${F.median.gdp[1].toFixed(1)}% in ${F.years[1]}, with unemployment at ${F.median.unrate[0].toFixed(1)}% and ${F.median.unrate[1].toFixed(1)}%. No recession is in their forecast.`);
     const pce = lastOf("PCEC96");
     if (pce) ev.push(`Consumer spending, two thirds of the economy, is up <b>${pct(pce[1])}</b> after inflation over the past year.`);
     const card = { key: "Q_GDP", title: "Real GDP growth", unit: "% annualized", decimals: 1, chart: "bar", years: 5,
@@ -746,6 +797,7 @@
         `<h4>The evidence</h4><ul class="ev">${q.ev.map((e) => `<li>${e}</li>`).join("")}</ul>` +
         (q.note ? `<p class="qnote">${q.note}</p>` : "") +
         `<p class="change"><b>What would change the answer:</b> ${q.change}</p>` +
+        (q.read ? `<a class="more read" href="${q.read.href}">${q.read.text}</a>` : "") +
         `<a class="more" href="#${q.link}">See the charts →</a></article>`;
     }).join("");
     sec.innerHTML = `<header class="sec-head"><h2>Big questions</h2><p>Straight answers to what people are asking about the economy, written automatically from the latest data on this page.</p></header>` +

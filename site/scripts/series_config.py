@@ -164,7 +164,9 @@ SERIES = [
          unit="% of loans", decimals=1, chart="line",
          lines=[dict(id="DRCCLACBS", label="Credit cards"), dict(id="DROCLACBS", label="Other consumer"),
                 dict(id="DRSFRMACBS", label="Mortgages")],
-         blurb="Share of loans at U.S. commercial banks that are 30 or more days past due, seasonally adjusted."),
+         publisher=dict(name="Federal Reserve Board", url="https://www.federalreserve.gov/releases/chargeoff/delallsa.htm"),
+         blurb="Share of loans at U.S. commercial banks that are 30 or more days past due, seasonally adjusted. "
+               "From the Federal Reserve Board's quarterly charge-off and delinquency release."),
 
     # Federal budget
     dict(id="FYFSGDA188S", section="budget", title="Budget balance", units="lin", fiscal=True,

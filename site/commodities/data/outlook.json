@@ -1,0 +1,115 @@
+{
+  "as_of": "2026-12-28",
+  "wb_forecast_label": "October 2026",
+  "wb_forecast_url": "https://thedocs.worldbank.org/en/doc/2ac43f46629cf90c2ea5b8929a343593-0050012026/related/CMO-October-2026-Forecasts.pdf",
+  "wb_forecast_note": "World Bank Commodity Markets Outlook, October 28, 2026. Annual averages in nominal U.S. dollars. Next update due in April 2027.",
+  "wb_forecasts": {
+    "gold": {"2025": 3442, "2026": 4600, "2027": 4250, "2028": 4000},
+    "silver": {"2025": 39.8, "2026": 70.0, "2027": 62.0, "2028": 58.0},
+    "platinum": {"2025": 1278, "2026": 1950, "2027": 1750, "2028": 1610},
+    "copper": {"2025": 9947, "2026": 13200, "2027": 13000, "2028": 12500},
+    "aluminum": {"2025": 2632, "2026": 3250, "2027": 3100, "2028": 3000},
+    "nickel": {"2025": 15162, "2026": 17200, "2027": 17250, "2028": 17500},
+    "zinc": {"2025": 2868, "2026": 3500, "2027": 3100, "2028": 2800},
+    "tin": {"2025": 34059, "2026": 51000, "2027": 45000, "2028": 39500},
+    "lead": {"2025": 1962, "2026": 1910, "2027": 1925, "2028": 1950},
+    "iron_ore": {"2025": 100.2, "2026": 98.0, "2027": 95.0, "2028": 92.0},
+    "brent": {"2025": 69.0, "2026": 91.0, "2027": 79.0, "2028": 70.0}
+  },
+  "big_picture": [
+    {"text": "The Fed raised its policy rate by a quarter point to 4 to 4-1/4 percent on December 9, and its officials' median projection has two more increases in 2027. Higher rates and a firmer dollar weigh most on gold and silver, which pay no interest.", "src": "Federal Reserve, Dec 9, 2026", "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"},
+    {"text": "In October the World Bank expected metals prices to rise 25% in 2026 to a new high and precious metals 40%, then both to ease in 2027 (metals down about 3%, precious metals down about 8%).", "src": "World Bank, Oct 28, 2026", "url": "https://www.worldbank.org/en/news/press-release/2026/10/28/commodity-markets-outlook-october-2026"},
+    {"text": "Oil is the link to the rest of the economy: the World Bank expected Brent to average $91 a barrel in 2026 and $79 in 2027. Gasoline and crude charts are in the Energy section on the home page.", "src": "World Bank, Oct 28, 2026", "url": "https://www.worldbank.org/en/news/press-release/2026/10/28/commodity-markets-outlook-october-2026", "energy_link": true}
+  ],
+  "views": {
+    "gold": {
+      "now": [
+        {"text": "Gold futures were near $3,605 an ounce on December 28, after a record above $5,500 in January. Reports put gold down about 16% this year.", "src": "Business Today, Dec 28; Business Upturn, Dec 25", "url": "https://www.businesstoday.in/markets/story/gold-silver-prices-slide-again-rising-crude-rate-hike-fears-weigh-on-bullion-expert-weighs-in-575863-2026-12-28"},
+        {"text": "Central banks bought 321 tonnes in the third quarter, up 42% from a year earlier, and gold ETFs added 211 tonnes.", "src": "World Gold Council, Nov 3", "url": "https://www.kitco.com/news/article/2026-11-03/gold-demand-remains-near-record-highs-central-bank-buying-surges-42-wgc"}
+      ],
+      "short": [
+        {"text": "The main pressure is interest rates. The Fed hiked on December 9 and projects more in 2027, which raises the cost of holding gold. ING expects gold to stay vulnerable while rate expectations and the dollar stay high.", "src": "Federal Reserve, Dec 9; ING via Benzinga, Dec 6", "url": "https://www.benzinga.com/markets/commodities/26/12/63903025/gold-silver-prices-falling-today-fed-rate-action-2026"},
+        {"text": "What would turn it: inflation cooling enough for the Fed to stop hiking, a weaker dollar, or a new geopolitical shock that brings back safe-haven buying."}
+      ],
+      "mid": [
+        {"text": "The World Bank's October forecast has gold averaging $4,250 in 2027 and $4,000 in 2028. It was made before the November and December slide, so either prices recover or the forecast is cut in the April update.", "src": "World Bank CMO, Oct 2026", "url": "https://thedocs.worldbank.org/en/doc/2ac43f46629cf90c2ea5b8929a343593-0050012026/related/CMO-October-2026-Forecasts.pdf", "forecast": true},
+        {"text": "The World Gold Council expects central bank purchases in 2026 to at least match 2025, which has acted as a floor under past sell-offs.", "src": "World Gold Council, Nov 3", "url": "https://www.kitco.com/news/article/2026-11-03/gold-demand-remains-near-record-highs-central-bank-buying-surges-42-wgc", "forecast": true}
+      ],
+      "long": [
+        {"text": "Gold has little industrial use, so over long stretches it follows real interest rates, the dollar and demand for safety. The World Bank expects precious metals in 2027 to stay more than three times their 2015-19 average.", "src": "World Bank, Oct 28, 2026", "url": "https://www.worldbank.org/en/news/press-release/2026/10/28/commodity-markets-outlook-october-2026", "forecast": true},
+        {"text": "Central banks moving reserves away from the dollar has been the steadiest source of demand since 2022. If that slows, gold loses its most reliable buyer."}
+      ]
+    },
+    "silver": {
+      "now": [
+        {"text": "Silver futures were near $41.90 an ounce on December 28, after a record above $120 in January. Reports put silver down nearly 40% this year, much more than gold.", "src": "Business Today, Dec 28; Business Upturn, Dec 25", "url": "https://businessupturn.com/usa/markets/gold-and-silver-prices-crash-in-2026-why-bullion-is-heading-for-its-worst-year-in-more-than-a-decade/"}
+      ],
+      "short": [
+        {"text": "Silver moves with gold but swings about twice as far. Investors are selling: Metals Focus expects silver funds to lose 45 million ounces in 2026, and U.S. coin and bar buying is the lowest since 2010.", "src": "Metals Focus for the Silver Institute, Nov 13", "url": "https://www.kitco.com/news/article/2026-11-13/silver-market-remains-resilient-despite-price-volatility-and-weakening"}
+      ],
+      "mid": [
+        {"text": "The World Bank's October forecast has silver averaging $62 in 2027 and $58 in 2028.", "src": "World Bank CMO, Oct 2026", "url": "https://thedocs.worldbank.org/en/doc/2ac43f46629cf90c2ea5b8929a343593-0050012026/related/CMO-October-2026-Forecasts.pdf", "forecast": true},
+        {"text": "The market is short of metal for a sixth year in 2026, but only by 35 million ounces, down from 54 million in 2025. Metals Focus expects roughly balance, maybe a small surplus, in 2027.", "src": "Metals Focus for the Silver Institute, Nov 13", "url": "https://www.kitco.com/news/article/2026-11-13/silver-market-remains-resilient-despite-price-volatility-and-weakening", "forecast": true}
+      ],
+      "long": [
+        {"text": "More than half of silver goes into industry. Solar panel makers have cut their use by about 20% this year by switching to cheaper materials, while other industrial use (cars, charging, electronics) is growing about 4.5%. AI and data centers are a possible new source from a small base.", "src": "Metals Focus for the Silver Institute, Nov 13", "url": "https://www.kitco.com/news/article/2026-11-13/silver-market-remains-resilient-despite-price-volatility-and-weakening"}
+      ]
+    },
+    "platinum": {
+      "now": [
+        {"text": "Platinum has followed gold and silver down from January, when it averaged more than $2,400 an ounce."}
+      ],
+      "short": [
+        {"text": "The World Platinum Investment Council expects a surplus of 468,000 ounces in 2026, so supply is not the problem for now.", "src": "WPIC, Nov 18", "url": "https://news.metal.com/newscontent/M77NMPLZ7IUDM3ZDCF35P4TETEKY23CRGURSQAQ-global-platinum-market-forecast-to-return-to-279000-ounce-deficit-in-2027-as-south-african-supply-weakens", "forecast": true}
+      ],
+      "mid": [
+        {"text": "WPIC expects a swing to a 279,000-ounce deficit in 2027, as mine supply slips 1% and demand rises 12% on a recovery in investment buying. The World Bank's October forecast has platinum averaging $1,750 in 2027.", "src": "WPIC, Nov 18; World Bank CMO, Oct 2026", "url": "https://news.metal.com/newscontent/M77NMPLZ7IUDM3ZDCF35P4TETEKY23CRGURSQAQ-global-platinum-market-forecast-to-return-to-279000-ounce-deficit-in-2027-as-south-african-supply-weakens", "forecast": true}
+      ],
+      "long": [
+        {"text": "Supply comes mostly from South Africa, where output is weakening, with Zimbabwe only partly making up for it. Demand depends on car exhaust catalysts, so the pace of the shift to electric cars matters a lot.", "src": "WPIC, Nov 18", "url": "https://news.metal.com/newscontent/M77NMPLZ7IUDM3ZDCF35P4TETEKY23CRGURSQAQ-global-platinum-market-forecast-to-return-to-279000-ounce-deficit-in-2027-as-south-african-supply-weakens"}
+      ]
+    },
+    "copper": {
+      "now": [
+        {"text": "Copper on the London Metal Exchange hit a one-year low of $11,490 a tonne on December 15 and was back near $12,040 on December 22, helped by a softer dollar and a 10-day halt at Chile's Los Bronces mine.", "src": "Admirals, Dec 22", "url": "https://admiralmarkets.com/analytics/traders-blog/copper-price-today-december-2026"}
+      ],
+      "short": [
+        {"text": "Supply is ahead of demand for now. The International Copper Study Group expects a refined surplus of 104,000 tonnes in 2026, and LME warehouse stocks have been rising. Higher U.S. rates and doubts over U.S. tariffs add pressure.", "src": "ICSG, Oct 14; Admirals, Dec 22", "url": "https://www.miningweekly.com/article/icsg-sees-global-refined-copper-surplus-widening-in-2027-2026-10-14", "forecast": true}
+      ],
+      "mid": [
+        {"text": "ICSG expects the surplus to widen to 368,000 tonnes in 2027 as refined output rebounds. The World Bank's October forecast has copper averaging $13,000 a tonne in 2027 and $12,500 in 2028.", "src": "ICSG, Oct 14; World Bank CMO, Oct 2026", "url": "https://www.miningweekly.com/article/icsg-sees-global-refined-copper-surplus-widening-in-2027-2026-10-14", "forecast": true}
+      ],
+      "long": [
+        {"text": "This is where the bullish case lives. Power grids, electric vehicles and data centers all need more copper, and the International Energy Agency projects mined supply about 25% short of demand by 2035 (it was around 30% in last year's outlook).", "src": "IEA Global Critical Minerals Outlook 2026", "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026/executive-summary", "forecast": true},
+        {"text": "What could shrink the gap: more recycling, aluminum used instead of copper in cables, and new mines in Congo and Zambia."}
+      ]
+    },
+    "aluminum": {
+      "now": [
+        {"text": "Aluminum set records in 2026, which the World Bank put down to demand from renewable energy, electric vehicles and data centers plus supply disruptions.", "src": "World Bank, Oct 28, 2026", "url": "https://www.worldbank.org/en/news/press-release/2026/10/28/commodity-markets-outlook-october-2026"}
+      ],
+      "short": [
+        {"text": "Smelting aluminum takes a lot of electricity, so high energy prices push its cost up even when demand softens."}
+      ],
+      "mid": [
+        {"text": "The World Bank's October forecast has aluminum averaging $3,100 a tonne in 2027 and $3,000 in 2028.", "src": "World Bank CMO, Oct 2026", "url": "https://thedocs.worldbank.org/en/doc/2ac43f46629cf90c2ea5b8929a343593-0050012026/related/CMO-October-2026-Forecasts.pdf", "forecast": true}
+      ],
+      "long": [
+        {"text": "Aluminum is the main substitute for copper in power cables, so a long copper shortage would also lift demand for aluminum."}
+      ]
+    }
+  },
+  "others_note": "Tin hit a record in 2026 along with copper and aluminum (World Bank). Zinc is the one where the latest price sits furthest above the World Bank's 2027 forecast. Iron ore, used to make steel, depends mostly on China's construction, and the World Bank expects it to keep easing, to $92 a ton by 2028.",
+  "links": [
+    {"label": "Live gold and silver prices", "sub": "World Gold Council Goldhub", "url": "https://www.gold.org/goldhub/data/gold-prices"},
+    {"label": "LME official prices", "sub": "London Metal Exchange", "url": "https://www.lme.com/en/metals/non-ferrous"},
+    {"label": "COMEX gold, silver and copper futures", "sub": "CME Group", "url": "https://www.cmegroup.com/markets/metals.html"},
+    {"label": "Who's betting on what", "sub": "CFTC Commitments of Traders", "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"},
+    {"label": "Monthly prices (The Pink Sheet)", "sub": "World Bank", "url": "https://www.worldbank.org/en/research/commodity-markets"},
+    {"label": "Gold Demand Trends", "sub": "World Gold Council, quarterly", "url": "https://www.gold.org/goldhub/research/gold-demand-trends"},
+    {"label": "World Silver Survey", "sub": "Silver Institute", "url": "https://silverinstitute.org/"},
+    {"label": "Platinum Quarterly", "sub": "World Platinum Investment Council", "url": "https://platinuminvestment.com/supply-and-demand/platinum-quarterly"},
+    {"label": "Copper market forecasts", "sub": "International Copper Study Group", "url": "https://icsg.org/"},
+    {"label": "Mineral Commodity Summaries", "sub": "U.S. Geological Survey", "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"}
+  ]
+}
