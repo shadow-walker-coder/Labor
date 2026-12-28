@@ -167,6 +167,25 @@ economy topics, removes duplicate stories, tags each by topic and writes the top
 `data/news.js`. The workflow runs it with every data refresh. Summaries are the outlets' own RSS
 blurbs; nothing is rewritten.
 
+## News that could move earnings
+
+`scripts/fetch_earnings_news.py` writes `earnings/data/earnings_news.js`, shown on the earnings
+page's "News" tab, in a short "In the news" list on the summary page and on each sector page.
+It keeps two kinds of item from the past three days:
+
+- Business headlines from free RSS feeds (WSJ, FT, New York Times, Washington Post, Retail Dive,
+  Restaurant Dive, Supply Chain Dive, Banking Dive). Only outlet, headline, time and link are kept.
+  A headline stays only if its own words touch a profit channel (outlooks and results, tariffs,
+  deals, rules and legal, rates, input costs, demand, AI spending, restructuring and leadership).
+- 8-K filings from SEC EDGAR for the companies on the page (results, deals, restructuring,
+  impairments, leadership changes). Each CIK is checked against EDGAR's ticker before use.
+
+"Could affect" lists the tracked companies and sectors named in the headline. The "why this kind
+of news matters" line is fixed per channel, so it never claims anything about the story itself.
+The site workflow runs it on every weekday refresh, plus 1 PM, 4:30 PM and 7 PM ET. "New" marks
+items under six hours old when the page is opened, and the page warns when the last check is
+more than a day old (GitHub's scheduled runs here often start late).
+
 ## Daily Insights newsletter
 
 `scripts/build_newsletter.py` writes the daily email from the same data the site uses. The site workflow saves a preview at `newsletter/latest.html` (macromoonshot.com/newsletter/latest.html).
