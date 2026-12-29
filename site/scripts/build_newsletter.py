@@ -694,6 +694,30 @@ def render(day, theme_name, note, number, sections, watch, reads, sep, feature=N
 
 # ---------------------------------------------------------------- Buttondown
 
+def already_queued(headers, day):
+    """True if Buttondown already has a scheduled, sending or sent email for `day`.
+    Buttondown doesn't reject a repeated slug, so the slug alone can't stop a second
+    run from scheduling a second copy (it happened on Dec 29)."""
+    qs = (f"?publish_date__start={day.isoformat()}&publish_date__end={day.isoformat()}"
+          "&status=scheduled&status=about_to_send&status=in_flight&status=sent&status=partially_sent"
+          "&ordering=-publish_date")
+    live = {"scheduled", "about_to_send", "in_flight", "sent", "partially_sent"}
+    req = urllib.request.Request(API + qs, headers=headers, method="GET")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        out = json.load(resp)
+    found = []
+    for e in out.get("results", []):   # check again here in case a filter is ignored
+        try:
+            when = dt.datetime.fromisoformat(str(e.get("publish_date")).replace("Z", "+00:00")).astimezone(ET).date()
+        except ValueError:
+            continue
+        if e.get("status") in live and when == day:
+            found.append(e)
+    for e in found:
+        print(f"Buttondown: found {e.get('status')} {e.get('id')} '{e.get('subject')}' for {e.get('publish_date')}")
+    return bool(found)
+
+
 def send_to_buttondown(subject, body, slug, mode, now, day):
     headers = {"Authorization": f"Token {os.environ['BUTTONDOWN_API_KEY']}", "Content-Type": "application/json"}
     if mode != "send":   # drafts and tests must never take the slug the real send needs
@@ -701,6 +725,9 @@ def send_to_buttondown(subject, body, slug, mode, now, day):
         if mode == "test":
             subject = f"[Test] {subject}"
     payload = {"subject": subject, "body": body, "slug": slug, "status": "draft"}
+    if mode == "send" and already_queued(headers, day):
+        print(f"Buttondown: an issue for {day} is already scheduled or sent, nothing to do")
+        return
     if mode == "send":
         headers["X-Buttondown-Live-Dangerously"] = "true"
         send_at = dt.datetime.combine(day, SEND_AT, tzinfo=ET)
